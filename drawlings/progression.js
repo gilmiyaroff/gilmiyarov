@@ -1,4 +1,4 @@
-/* Drawlings: local, sequential lesson progression. */
+/* MYSYQ: local, sequential lesson progression. */
 window.DL=(()=>{
 const lessons=[
 {id:1,name:'Апельсин',art:'assets/09-waving-cat.png',description:'Дружелюбный котик'},
