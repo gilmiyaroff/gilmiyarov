@@ -29,7 +29,7 @@
 <header><button class="icon" id="exit" aria-label="Выйти">‹</button><div class="title"><small id="counter">Урок 01 · шаг 1 из 12</small><strong id="title">Набросок</strong><div class="progress"><i id="progress"></i></div></div><button class="icon" id="undo" aria-label="Отменить">↶</button><button class="icon" id="redo" aria-label="Повторить">↷</button><button type="button" class="icon restartbtn" id="restartAll" aria-label="Начать весь рисунок заново" title="Начать заново"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 4v8h8"/></svg><span>Заново</span></button></header>
 <div class="modebar"><div class="modegroup" role="group" aria-label="Режим холста"><button class="modebutton active" id="drawMode" data-mode="draw" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l5-1L21 7l-4-4L5 15z"/></svg><span>Рисовать</span></button><button class="modebutton" id="panMode" data-mode="pan" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-3 7-7 7h-1c-2 0-4-1-5-3l-4-5a1.8 1.8 0 0 1 3-2l2 2"/></svg><span>Двигать холст</span></button></div><div class="brushcontrols"><button class="brushcontrol" id="openColor" aria-label="Выбрать цвет кисти"><span class="currentcolor" id="currentColor"></span><span><small>Палитра</small><strong>Цвет</strong></span><span class="chevron" aria-hidden="true">⌄</span></button><button class="brushcontrol" id="openSize" aria-label="Выбрать размер кисти"><span class="sizeicon"><i id="sizeDot"></i></span><span><small>Толщина</small><strong id="sizeText">8 px</strong></span><span class="chevron" aria-hidden="true">⌄</span></button></div></div>
 <main class="stage"><aside class="rail" aria-label="Инструменты"><button class="tool active" data-tool="brush" title="Кисть">✎<span>Кисть</span></button><button class="tool" data-tool="eraser" title="Ластик">▱<span>Ластик</span></button><button class="tool" data-tool="fill" title="Заливка по шаблону">◒<span>Заливка</span></button><hr><button class="tool active" id="guideToggle" title="Подсказка">◉<span>Подсказка</span></button><button class="tool" id="clear" title="Очистить текущий шаг" aria-label="Очистить текущий шаг">⌫<span>Шаг</span></button></aside>
-<div class="paper" id="paper"><canvas id="guide"></canvas><canvas id="ink" aria-label="Холст для рисования"></canvas><div class="modehint" id="panHint" hidden>Перемещение · линии не рисуются</div><button class="miniref" id="mini" aria-label="Показать образец"><img src="assets/09-waving-cat.png" alt="Апельсин"></button><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="fit" aria-label="Весь рисунок">⊡</button><button id="plus" aria-label="Увеличить">+</button></div></div>
+<div class="paper" id="paper"><canvas id="guide"></canvas><canvas id="ink" aria-label="Холст для рисования"></canvas><div class="modehint" id="panHint" hidden>Перемещение · щипок — масштаб · 2 касания — весь рисунок</div><button class="miniref" id="mini" aria-label="Показать образец"><img src="assets/09-waving-cat.png" alt="Апельсин"></button><div class="zoom"><button id="minus" aria-label="Уменьшить">−</button><button id="fit" aria-label="Весь рисунок">⊡</button><button id="plus" aria-label="Увеличить">+</button></div></div>
 <aside class="reference"><h3>Твой образец</h3><img class="refimg" id="refimg" src="assets/09-waving-cat.png" alt="Апельсин машет лапкой"><p>Апельсин · урок 01</p><div class="layers" id="layers"></div><p>Можно менять цвета и рисовать по-своему.</p></aside></main>
 <footer class="bottom"><div class="instruction"><strong id="instruction"></strong><small id="hint"></small><div class="palette" id="palette"></div></div><div class="nav"><button class="secondary" id="prev">← Назад</button><button class="primary" id="next">Дальше →</button></div></footer>
 <div class="modal" id="colorModal" hidden><section class="dialog settingsdialog" role="dialog" aria-modal="true" aria-labelledby="colorTitle"><header><h2 id="colorTitle">Выбери цвет</h2><button class="icon" id="closeColor" aria-label="Закрыть палитру">×</button></header><div class="wheelwrap" id="wheelwrap"><canvas class="wheel" id="colorWheel" width="256" height="256" aria-label="Цветовой круг"></canvas><span class="wheelmark" id="wheelMark"></span></div><label for="brightness">Яркость цвета</label><div class="valuebar"><input type="range" id="brightness" min="0" max="100" value="100"><span id="brightnessText">100%</span></div><div class="colorrow"><span class="bigcolor" id="bigColor"></span><input type="text" id="colorHex" maxlength="7" aria-label="HEX-код цвета" spellcheck="false" autocomplete="off"><input type="color" class="nativecolor" id="nativeColor" aria-label="Системная палитра"></div><label>Готовые цвета</label><div class="fullswatches" id="fullSwatches"></div><button class="primary" id="doneColor">Готово</button></section></div>
@@ -149,8 +149,8 @@ function toast(s){$('#status').textContent=s;$('#status').hidden=false;clearTime
 function persist(){try{localStorage.setItem('drawlings-studio-v1',JSON.stringify({index,strokes}))}catch(e){toast('Не удалось сохранить черновик')}}
 function record(){undo.push(strokes.slice());if(undo.length>35)undo.shift();redo=[];buttons()}
 function buttons(){$('#undo').disabled=!undo.length;$('#redo').disabled=!redo.length;$('#prev').disabled=index===0;$('#clear').disabled=!strokes.some(s=>s.step===index)}
-let lastDrawTool='brush';
-function setTool(t){if(active||pan)return;tool=t;if(t!=='pan')lastDrawTool=t;document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===t);b.setAttribute('aria-pressed',String(b.dataset.tool===t))});const moving=t==='pan';for(const [id,on] of [['#drawMode',!moving],['#panMode',moving]]){const b=$(id);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}paper.classList.toggle('panmode',moving);$('#panHint').hidden=!moving;ink.style.cursor=moving?'grab':t==='fill'?'cell':'crosshair'}
+let lastDrawTool='brush',lastPanTap=null;
+function setTool(t){if(active||pan)return;if(t!==tool)lastPanTap=null;tool=t;if(t!=='pan')lastDrawTool=t;document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===t);b.setAttribute('aria-pressed',String(b.dataset.tool===t))});const moving=t==='pan';for(const [id,on] of [['#drawMode',!moving],['#panMode',moving]]){const b=$(id);b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on))}paper.classList.toggle('panmode',moving);$('#panHint').hidden=!moving;ink.style.cursor=moving?'grab':t==='fill'?'cell':'crosshair'}
 function hsvToHex(h,s,v){h=((h%360)+360)%360;const f=n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))};return '#'+[5,3,1].map(n=>Math.round(f(n)*255).toString(16).padStart(2,'0')).join('')}
 function hexToHsv(hex){const n=parseInt(hex.slice(1),16),r=(n>>16&255)/255,g=(n>>8&255)/255,b=(n&255)/255,max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;let h=0;if(d)h=max===r?60*((g-b)/d%6):max===g?60*((b-r)/d+2):60*((r-g)/d+4);return {h:(h+360)%360,s:max?d/max:0,v:max}}
 let hsv=hexToHsv(color),wheelValue=-1;
@@ -186,13 +186,60 @@ function palette(){const p=$('#palette');p.replaceChildren();for(const c of quic
 function ui(animate=true){const s=steps[index];$('#counter').textContent='Урок 01 · шаг '+(index+1)+' из '+steps.length;$('#title').textContent=s.t;$('#progress').style.width=(index+1)/steps.length*100+'%';$('#instruction').textContent=s.i;$('#hint').textContent=s.h;$('#next').textContent=index===steps.length-1?'Готово ✓':'Дальше →';color=s.c;size=s.size;setTool('brush');palette();$('#layers').replaceChildren();for(const l of [...order].reverse()){const a=document.createElement('div');a.className='layer'+(l===s.layer?' current':'')+(l==='sketch'&&index>=3?' hidden':'');a.textContent=layerNames[l]+(l==='sketch'&&index>=3?' · скрыт':l===s.layer?' · активен':'');$('#layers').append(a)}buttons();camera(...s.v,animate);persist()}
 const regions=[['paw',paw],['nose',nose],['ears',ears],['scarf',scarf],['head',head],['tail',tail],['body',body]];
 function fillAt(p){if(!steps[index].fill){toast('Заливка доступна на этапах раскрашивания');return}const c=buffers.color.getContext('2d');let hit=regions.find(([n,d])=>c.isPointInPath(path(d),...p));if(!hit){toast('Коснись области котика');return}record();const s={step:index,layer:'color',tool:'fill',color,paths:[hit[1]]};strokes.push(s);rebuild();persist();buttons()}
-ink.onpointerdown=e=>{if(active||pan||e.button!==0)return;e.preventDefault();cancelAnimationFrame(animation);target={...cam};ink.setPointerCapture(e.pointerId);if(tool==='pan'){pan={id:e.pointerId,x:e.clientX,y:e.clientY,c:{...cam}};ink.style.cursor='grabbing';return}const raw=pos(e);if(tool==='fill'){fillAt(raw);return}record();
+// Canvas navigation: one pointer pans, two touch pointers pinch around their midpoint.
+const panPoint=e=>({x:e.clientX,y:e.clientY,type:e.pointerType});
+const panDistance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const panMid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
+function panAnchor(p){const r=ink.getBoundingClientRect();return {x:cam.x+(p.x-r.left-view.w/2)/view.s,y:cam.y+(p.y-r.top-view.h/2)/view.s}}
+function startPan(e){
+  if(active||e.button!==0)return;
+  if(pan&&(pan.points.size>=2||e.pointerType!=='touch'||[...pan.points.values()].some(p=>p.type!=='touch')))return;
+  e.preventDefault();cancelAnimationFrame(animation);target={...cam};ink.setPointerCapture(e.pointerId);
+  const p=panPoint(e);
+  if(!pan){pan={points:new Map([[e.pointerId,p]]),origin:p,c:{...cam},started:performance.now(),tap:e.pointerType==='touch'};ink.style.cursor='grabbing';return}
+  pan.points.set(e.pointerId,p);pan.tap=false;lastPanTap=null;
+  const [a,b]=pan.points.values(),mid=panMid(a,b);
+  pan.pinch={distance:Math.max(1,panDistance(a,b)),z:cam.z,anchor:panAnchor(mid)};
+}
+function movePan(e){
+  if(!pan?.points.has(e.pointerId))return false;
+  e.preventDefault();const p=panPoint(e);pan.points.set(e.pointerId,p);
+  if(pan.points.size===2){
+    const [a,b]=pan.points.values(),mid=panMid(a,b),r=ink.getBoundingClientRect();
+    const z=clamp(pan.pinch.z*panDistance(a,b)/pan.pinch.distance,1,4),sc=Math.min(view.w,view.h)/W*z;
+    cam={x:pan.pinch.anchor.x-(mid.x-r.left-view.w/2)/sc,y:pan.pinch.anchor.y-(mid.y-r.top-view.h/2)/sc,z};
+  }else{
+    const dx=p.x-pan.origin.x,dy=p.y-pan.origin.y;
+    if(Math.hypot(dx,dy)>10){pan.tap=false;lastPanTap=null}
+    // Ignore tiny finger jitter until a deliberate drag begins.
+    if(pan.tap)return true;
+    cam={x:pan.c.x-dx/view.s,y:pan.c.y-dy/view.s,z:pan.c.z};
+  }
+  target={...cam};draw();return true;
+}
+function endPan(e){
+  if(!pan?.points.has(e.pointerId))return false;
+  const wasTap=pan.tap&&pan.points.size===1&&e.type==='pointerup'&&performance.now()-pan.started<=250&&panDistance(pan.origin,panPoint(e))<=10;
+  pan.points.delete(e.pointerId);
+  if(pan.points.size){
+    // A remaining finger continues panning from the current camera without jumping.
+    pan.origin=[...pan.points.values()][0];pan.c={...cam};pan.pinch=null;pan.tap=false;lastPanTap=null;return true;
+  }
+  pan=null;ink.style.cursor='grab';
+  if(wasTap){
+    const p=panPoint(e),now=performance.now();
+    if(lastPanTap&&now-lastPanTap.time<=350&&panDistance(p,lastPanTap)<=30){lastPanTap=null;camera(W/2,W/2,1)}
+    else lastPanTap={...p,time:now};
+  }else lastPanTap=null;
+  return true;
+}
+ink.onpointerdown=e=>{if(tool==='pan'){startPan(e);return}if(active||pan||e.button!==0)return;e.preventDefault();cancelAnimationFrame(animation);target={...cam};ink.setPointerCapture(e.pointerId);const raw=pos(e);if(tool==='fill'){fillAt(raw);return}record();
 const config=brushSettings(e),p=pullPoint(raw,config);brushInput=config.smooth?{...config,filtered:raw,last:p,lastRaw:raw}:null;
 active={id:e.pointerId,step:index,layer:steps[index].layer,tool,color,size,points:[p],smooth:config.smooth};strokes.push(active);apply(buffers[active.layer].getContext('2d'),active);draw()};
-ink.onpointermove=e=>{if(pan?.id===e.pointerId){const sc=view.s;cam.x=pan.c.x-(e.clientX-pan.x)/sc;cam.y=pan.c.y-(e.clientY-pan.y)/sc;target={...cam};draw();return}if(active?.id!==e.pointerId)return;e.preventDefault();const events=e.getCoalescedEvents?.()||[];const pts=(events.length?events:[e]).map(pos);
+ink.onpointermove=e=>{if(movePan(e))return;if(active?.id!==e.pointerId)return;e.preventDefault();const events=e.getCoalescedEvents?.()||[];const pts=(events.length?events:[e]).map(pos);
 if(brushInput){for(const raw of pts){brushInput.lastRaw=raw;const p=filteredPoint(raw,brushInput);if(p)appendSmooth(active,p)}}else{const old=active.points[active.points.length-1];active.points.push(...pts);apply(buffers[active.layer].getContext('2d'),{...active,points:[old,...pts]})}
 if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
-function end(e){if(pan?.id===e.pointerId){pan=null;ink.style.cursor='grab'}if(active?.id===e.pointerId){if(brushInput){const raw=e.type==='pointerup'?pos(e):brushInput.lastRaw;const p=filteredPoint(raw,brushInput,true);if(p)appendSmooth(active,p);finishSmooth(active)}brushInput=null;active=null;draw();persist();buttons()}}ink.onpointerup=ink.onpointercancel=ink.onlostpointercapture=end;
+function end(e){if(endPan(e))return;if(active?.id===e.pointerId){if(brushInput){const raw=e.type==='pointerup'?pos(e):brushInput.lastRaw;const p=filteredPoint(raw,brushInput,true);if(p)appendSmooth(active,p);finishSmooth(active)}brushInput=null;active=null;draw();persist();buttons()}}ink.onpointerup=ink.onpointercancel=ink.onlostpointercapture=end;
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));$('#guideToggle').onclick=()=>{showGuide=!showGuide;$('#guideToggle').classList.toggle('active',showGuide);draw()};
 $('#undo').onclick=()=>{if(undo.length){redo.push(strokes.slice());strokes=undo.pop();rebuild();persist();buttons()}};$('#redo').onclick=()=>{if(redo.length){undo.push(strokes.slice());strokes=redo.pop();rebuild();persist();buttons()}};
 const clearConfirm=$('#clearConfirm');let clearScope='all';
@@ -201,7 +248,7 @@ $('#cancelClear').onclick=()=>clearConfirm.close();
 $('#confirmClear').onclick=()=>{if(!clearConfirm.open)return;clearConfirm.close();if(clearScope==='step'){record();strokes=strokes.filter(s=>s.step!==index);rebuild();persist();buttons();toast('Шаг очищен');return}strokes=[];undo=[];redo=[];index=0;showGuide=true;$('#guideToggle').classList.add('active');$('#leave').hidden=true;$('#name').value='Апельсин';$('#result').removeAttribute('src');rebuild();ui(false);$('#restartAll').focus();toast('Начинаем заново')};
 $('#clear').onclick=()=>requestClear('step');$('#restartAll').onclick=()=>requestClear('all');
 $('#prev').onclick=()=>{if(index>0){index--;ui()}};$('#next').onclick=()=>{if(index<steps.length-1){index++;ui();return}if(!strokes.some(s=>s.layer!=='sketch'&&s.tool!=='eraser')){toast('Сначала нарисуй котика');return}const c=document.createElement('canvas');c.width=c.height=760;const ctx=c.getContext('2d');for(const l of order.filter(l=>l!=='sketch'))ctx.drawImage(buffers[l],0,0,760,760);$('#result').src=c.toDataURL('image/png');$('#finish').hidden=false};
-$('#plus').onclick=()=>camera(cam.x,cam.y,cam.z*1.28);$('#minus').onclick=()=>camera(cam.x,cam.y,cam.z/1.28);$('#fit').onclick=()=>camera(640,640,1);
+$('#plus').onclick=()=>{if(!pan)camera(cam.x,cam.y,cam.z*1.28)};$('#minus').onclick=()=>{if(!pan)camera(cam.x,cam.y,cam.z/1.28)};$('#fit').onclick=()=>{if(!pan)camera(W/2,W/2,1)};
 $('#mini').onclick=$('#refimg').onclick=()=>$('#preview').hidden=false;$('#closePreview').onclick=()=>$('#preview').hidden=true;$('#edit').onclick=()=>$('#finish').hidden=true;$('#exit').onclick=()=>$('#leave').hidden=false;$('#stay').onclick=()=>$('#leave').hidden=true;$('#leaveYes').onclick=()=>{persist();location.href='world.html'};$('#restart').onclick=()=>requestClear('all');
 $('#save').onclick=()=>{try{let cats=JSON.parse(localStorage.getItem('drawlings-cats')||'[]');cats.unshift({id:globalThis.crypto?.randomUUID?.()||String(Date.now()),src:$('#result').src,name:$('#name').value.trim()||'Котик',desc:'Мой рисунок'});localStorage.setItem('drawlings-cats',JSON.stringify(cats));localStorage.removeItem('drawlings-studio-v1');sessionStorage.setItem('drawlings-select-new','1');location.href='world.html'}catch(e){toast('Нет места для сохранения. Черновик не удалён.')}};
 try{const d=JSON.parse(localStorage.getItem('drawlings-studio-v1')||'null');if(d&&Array.isArray(d.strokes)){strokes=d.strokes;index=Math.max(0,Math.min(steps.length-1,+d.index||0))}}catch(e){}rebuild();ui(false);resize();
