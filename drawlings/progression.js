@@ -3,14 +3,17 @@ window.DL=(()=>{
 const lessons=[
 {id:1,name:'Апельсин',art:'assets/09-waving-cat.png',description:'Дружелюбный котик'},
 {id:2,name:'Дымок',art:'assets/08-british-grey.png',description:'Спокойный британец'},
-{id:3,name:'Мозаика',art:'assets/14-calico-yarn.png',description:'Игривая трёхцветная кошечка'}
+{id:3,name:'Мозаика',art:'assets/14-calico-yarn.png',description:'Игривая трёхцветная кошечка'},
+{id:4,name:'Тостик',art:'assets/06-toast-cat.png',description:'Котик в хлебушке'}
 ];
 function cats(){try{const a=JSON.parse(localStorage.getItem('drawlings-cats')||'[]');return Array.isArray(a)?a.filter(c=>c&&typeof c.src==='string'):[]}catch{return []}}
 function lessonId(c){return Number(c.lessonId)||1}
-function completed(id,a=cats()){return a.some(c=>lessonId(c)===id&&(id!==3||c.toySrc))}
+function validArt(src){return typeof src==='string'&&src.startsWith('data:image/png;')}
+function completed(id,a=cats()){return a.some(c=>lessonId(c)===id&&(id!==3||validArt(c.toySrc))&&(id!==4||validArt(c.foodSrc)))}
 function unlocked(id,a=cats()){return lessons.some(l=>l.id===id)&&lessons.filter(l=>l.id<id).every(l=>completed(l.id,a))}
 function next(a=cats()){return lessons.find(l=>unlocked(l.id,a)&&!completed(l.id,a))||lessons[0]}
 function yarn(a=cats()){return a.find(c=>lessonId(c)===3&&typeof c.toySrc==='string'&&c.toySrc.startsWith('data:image/png;'))?.toySrc||null}
+function bread(a=cats()){return a.find(c=>lessonId(c)===4&&validArt(c.foodSrc))?.foodSrc||null}
 const total=32,pageSize=9;
 function style(){
  if(document.getElementById('dl-album-style'))return;
@@ -105,5 +108,5 @@ function cards(root,a=cats(),opts={}){
  root.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.stopPropagation();if(e.target.tagName==='SELECT')return;e.preventDefault();go(page+(e.key==='ArrowRight'?1:-1))}});
  nav.append(prev,dots,label,nextButton);root.append(header,track,nav);sync();
 }
-return {lessons,total,pageSize,cats,lessonId,completed,unlocked,next,yarn,cards};
+return {lessons,total,pageSize,cats,lessonId,completed,unlocked,next,yarn,bread,cards};
 })();
