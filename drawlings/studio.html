@@ -153,7 +153,7 @@
 <div class="modal" id="preview" hidden><div class="dialog"><div style="font-size:64px;color:#8a8173">?</div><h2>Секретный котик</h2><p>Закончи рисунок, чтобы открыть оригинальную карточку!</p><button class="primary" id="closePreview">К рисованию</button></div></div>
 <div class="modal" id="finish" hidden><div class="dialog reveal"><div class="revealhead">Новая карточка открыта!</div><h2 id="revealName"></h2><div class="revealpair"><div><img id="original" alt="Котик-прообраз"><small>Котик-прообраз</small></div><div><img id="result" alt="Твой рисунок"><small>Твой живой питомец</small></div></div><div id="toyReward" hidden><img id="toyResult" alt="Твой клубочек"><strong id="rewardLabel">Новая игрушка: твой клубочек!</strong></div><p id="revealNext"></p><input id="name" maxlength="24" placeholder="Имя котика" aria-label="Имя котика"><button class="primary" id="save">Забрать в коллекцию</button><button class="secondary" id="edit">Ещё порисовать</button></div></div>
 <div class="modal" id="leave" hidden><div class="dialog"><h2>Выйти из мастерской?</h2><p>Черновик останется на этом устройстве, если доступно локальное хранилище.</p><button class="primary" id="stay">Продолжить</button><button class="secondary" id="leaveYes">Выйти</button><button class="secondary" id="restart">Начать заново</button></div></div><dialog class="dialog" id="clearConfirm" aria-labelledby="clearTitle" aria-describedby="clearDescription"><h2 id="clearTitle">Подтвердите очистку холста</h2><p id="clearDescription">Весь рисунок будет удалён. Ты начнёшь с первого шага.</p><div class="confirm-actions"><button type="button" class="secondary" id="cancelClear" autofocus>Нет</button><button type="button" id="confirmClear">Да</button></div></dialog><div class="status" id="status" hidden></div></div>
-<script src="progression.js?v=toast-4"></script>
+<script src="progression.js?v=sleep-5"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), W=1280, ref='assets/09-waving-cat.png';
@@ -216,6 +216,44 @@ function buildLesson(id){
    mk('Ушки','Раскрась ушки и носик','Добавь тёплые оттенки.',[ears2,nose2],'color','#d7a08e',35,[720,300,1.6],[ears2,nose2]),
    mk('Цвет глаз','Раскрась глазки','Зрачки можно обвести тёмным.',[eyes2],'color','#f4bc45',38,[730,340,2.5],[eyes2]),
    mk('Последние штрихи','Добавь блики и свои детали','Придумай особый узор.', ['M 625 319 L 631 325 M 844 309 L 850 315'],'face','#fff0d3',9,full)
+  ];
+ }
+
+ if(id===5){
+  const body5='M 171 687 C 95 735 37 826 53 925 C 66 1039 176 1080 307 1086 Q 486 1112 627 1081 C 750 1141 1020 1121 1158 1012 C 1273 924 1246 754 1186 650 Q 1099 464 939 401 Q 825 357 740 392';
+  const head5='M 200 518 Q 177 422 197 333 Q 207 243 250 270 Q 313 299 410 391 Q 479 351 557 366 Q 634 280 718 248 Q 750 246 763 294 Q 776 357 763 435 C 828 471 863 550 842 636 Q 831 734 729 767 Q 585 817 430 798 Q 254 814 168 739 Q 88 675 130 592 Q 159 552 200 518 Z';
+  const ears5='M 218 489 Q 201 367 244 300 Q 273 314 364 423 Q 284 434 218 489 Z M 643 371 Q 701 282 733 275 Q 756 311 739 421 Q 695 387 643 371 Z';
+  const paws5='M 149 1043 Q 154 932 250 925 Q 325 916 389 994 Q 412 953 470 944 Q 567 912 626 990 M 389 994 Q 368 1056 395 1092 M 264 1001 Q 252 1046 272 1084 M 318 1015 Q 304 1050 323 1090 M 471 1015 Q 454 1060 472 1094 M 515 1021 Q 504 1063 520 1096';
+  const tail5='M 627 1081 C 660 985 743 927 852 902 Q 1019 863 1115 792 Q 1168 766 1190 813 Q 1253 890 1192 977 Q 1107 1075 929 1101 Q 737 1136 627 1081 Z';
+  const eyes5='M 337 575 Q 408 548 489 547 Q 443 592 387 593 Q 359 592 337 575 Z M 614 535 Q 681 522 747 511 Q 705 556 650 552 Q 627 550 614 535 Z';
+  const pupils5='M 410 558 Q 431 550 451 553 Q 441 577 417 578 Q 408 570 410 558 Z M 657 530 Q 681 523 701 521 Q 694 543 668 543 Q 661 539 657 530 Z';
+  const nose5='M 550 568 Q 576 548 602 561 Q 601 574 580 591 Z';
+  const face5='M 580 591 Q 586 622 550 637 Q 513 651 493 628 M 580 605 Q 616 638 641 607 M 336 635 Q 261 629 206 667 M 337 653 Q 265 662 223 698 M 350 672 Q 296 691 261 723 M 764 575 Q 826 551 909 571 M 763 594 Q 830 590 903 621 M 758 614 Q 817 622 864 658 M 373 499 Q 402 477 430 491 M 614 464 Q 635 446 656 457';
+  const muzzle5='M 174 739 Q 189 682 294 655 Q 400 639 483 569 Q 533 537 553 536 Q 576 520 604 551 Q 682 597 767 615 Q 829 631 815 675 Q 771 750 697 765 Q 553 814 411 797 Q 253 812 174 739 Z';
+  const chest5='M 184 762 Q 298 807 438 801 Q 601 800 694 767 Q 703 855 637 925 Q 574 958 515 944 Q 445 949 389 994 Q 325 914 250 925 Q 164 896 184 762 Z';
+  const stripes5='M 413 381 Q 473 406 491 473 M 477 368 Q 531 405 543 465 M 535 370 Q 575 413 579 455 M 151 608 Q 228 570 288 582 M 160 688 Q 232 655 274 659 M 793 394 Q 856 426 889 484 M 855 459 Q 934 484 970 542 M 882 545 Q 982 553 1053 616 M 870 665 Q 992 640 1133 730 M 731 977 Q 750 1024 786 1100 M 831 924 Q 871 980 914 1102 M 955 885 Q 991 935 1036 1068 M 1070 837 Q 1123 891 1158 981';
+  const star5=(x,y,r)=>Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.46:r;return (i?'L':'M')+' '+Math.round(x+Math.cos(a)*rr)+' '+Math.round(y+Math.sin(a)*rr)}).join(' ')+' Z';
+  const stars=[star5(91,448,49),star5(939,273,67),star5(1139,390,44)];
+  const bedOuter='M 151 633 C 151 482 363 380 640 380 C 917 380 1129 482 1129 633 L 1106 793 C 1082 921 889 982 640 982 C 391 982 198 921 174 793 Z';
+  const bedInner='M 245 611 C 245 520 423 451 640 451 C 857 451 1035 520 1035 611 C 1035 705 857 770 640 770 C 423 770 245 705 245 611 Z';
+  const bedDetail='M 175 687 Q 235 840 640 853 Q 1045 840 1105 687 M 336 829 L 345 912 M 516 850 L 520 958 M 764 850 L 760 958 M 944 829 L 935 912';
+  return [
+   mk('Набросок','Нарисуй овал головы и тела','Котик свернулся уютным клубочком.',[oval(510,573,360,224),oval(760,760,470,318)],'sketch','#9a8d7c',8,full),
+   mk('Туловище','Нарисуй круглое туловище','Мягкая дуга спинки.',[body5],'line',ink,8,full),
+   mk('Голова','Нарисуй голову и ушки','Следуй за пунктиром.',[head5],'line',ink,8,[495,524,1.45]),
+   mk('Лапки и хвост','Добавь две лапки и пушистый хвост','Котик лежит и отдыхает.',[paws5,tail5],'line',ink,8,full),
+   mk('Сонные глазки','Нарисуй полузакрытые глазки','Глазки котика почти закрылись.',[eyes5,pupils5],'face',ink,7,[550,550,2]),
+   mk('Мордочка','Нарисуй носик, улыбку и усики','Добавь внутренние контуры ушек.',[nose5,face5,ears5],'face',ink,6,[530,535,1.65]),
+   mk('Шерстка','Раскрась котика','Выбери свой цвет шерсти.',[head5,body5+' L 740 392 L 627 1081 Z',tail5],'color','#9295ac',85,full,[body5+' L 740 392 L 627 1081 Z',head5,tail5]),
+   mk('Светлая шерстка','Раскрась щёчки и грудку','Выбери светлый оттенок.',[muzzle5,chest5],'pattern','#f5ddbb',70,full,[muzzle5,chest5]),
+   mk('Полоски','Добавь мягкие полоски на шерстке','Придумай собственный окрас.',[stripes5],'pattern','#61667e',28,full),
+   mk('Цвет мордочки','Раскрась ушки, носик и глазки','Можно использовать несколько цветов.',[ears5,nose5,eyes5],'color','#e9a68e',45,[530,515,1.6],[ears5,nose5,eyes5]),
+   mk('Звёздочки','Нарисуй три звёздочки','Котик готовится ко сну.',stars,'face','#d49a38',9,full),
+   mk('Золотые звёздочки','Раскрась звёздочки','Котик готов! Дальше нарисуем ему лежанку.',stars,'color','#f5cb67',42,full,stars),
+   mk('Лежанка · 1 из 4','Нарисуй основу лежанки','Теперь рисуем отдельный предмет для комнаты.',[bedOuter],'bedLine',ink,9,full),
+   mk('Лежанка · 2 из 4','Нарисуй подушку и бортики','Добавь мягкие швы.',[bedInner,bedDetail],'bedLine',ink,7,full),
+   mk('Лежанка · 3 из 4','Раскрась бортики','Выбери любимый цвет.',[bedOuter],'bedColor','#d89d90',75,full,[bedOuter]),
+   mk('Лежанка · 4 из 4','Раскрась внутреннюю подушку','Твоя лежанка появится в комнате и откроет сон.',[bedInner],'bedColor','#f4dcc1',70,full,[bedInner])
   ];
  }
 
@@ -283,6 +321,7 @@ function buildLesson(id){
 
 if(lessonId!==1)steps=buildLesson(lessonId);if(lessonId===3){order.splice(4,0,'toyColor','toyLine');Object.assign(layerNames,{toyColor:'Цвет игрушки',toyLine:'Контур игрушки'})}
 if(lessonId===4){order.splice(4,0,'foodColor','foodLine');Object.assign(layerNames,{foodColor:'Цвет еды',foodLine:'Контур еды'})}
+if(lessonId===5){order.splice(4,0,'bedColor','bedLine');Object.assign(layerNames,{bedColor:'Цвет лежанки',bedLine:'Контур лежанки'})}
 let index=0,strokes=[],undo=[],redo=[],tool='brush',color=steps[0].c,size=8,showGuide=true,cam={x:640,y:640,z:1},target={...cam},animation=0,active=null,pan=null,raf=0,view={w:1,h:1,d:1,s:1},statusTimer;
 let brushOpacity=1,brushTaper=.65;
 try{const prefs=JSON.parse(localStorage.getItem('drawlings-brush-v1')||'null');if(prefs){if(Number.isFinite(prefs.opacity))brushOpacity=Math.max(.01,Math.min(1,prefs.opacity));if(Number.isFinite(prefs.taper))brushTaper=Math.max(0,Math.min(1,prefs.taper))}}catch(e){}
@@ -324,7 +363,7 @@ function magnetPoint(p,segments,scale,radiusPx,strength){
 }
 function brushSettings(e){
   const smooth=tool==='brush'&&assistMode!=='off';
-  const snap=smooth&&assistMode==='assist'&&showGuide&&['sketch','line','face','toyLine','foodLine'].includes(steps[index].layer);
+  const snap=smooth&&assistMode==='assist'&&showGuide&&['sketch','line','face','toyLine','foodLine','bedLine'].includes(steps[index].layer);
   const pen=e.pointerType==='pen';
   return {smooth,segments:snap?guideSegments(index):[],scale:Math.max(view.s,.001),radius:pen?12:22,strength:pen?.55:.72,pen};
 }
@@ -392,7 +431,7 @@ function rebuild(){for(const l of order){const c=buffers[l].getContext('2d');c.c
 function baseScale(){return Math.max(1,Math.min(view.w-8,view.h-94))/W}
 function transform(ctx){const {w,h,d}=view;const sc=baseScale()*cam.z;view.s=sc;ctx.setTransform(d*sc,0,0,d*sc,d*(w/2-cam.x*sc),d*(h/2-cam.y*sc))}
 function wipe(ctx){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height)}
-function draw(){wipe(gc);wipe(ic);transform(gc);transform(ic);ic.fillStyle='#fffdf8';ic.fillRect(0,0,W,W);if(showGuide){gc.save();gc.strokeStyle='#829b87';gc.globalAlpha=.65;gc.lineWidth=3.5/Math.sqrt(cam.z);gc.setLineDash([11,9]);gc.lineCap='round';gc.lineJoin='round';for(const p of steps[index].g)gc.stroke(path(p));gc.restore()}for(const l of order){if(lessonId===4&&(steps[index].layer.startsWith('food')!==l.startsWith('food')))continue;if(l==='sketch'&&index>=3)continue;ic.globalAlpha=l==='sketch'&&index>0?.32:1;ic.drawImage(buffers[l],0,0)}ic.globalAlpha=1}
+function draw(){wipe(gc);wipe(ic);transform(gc);transform(ic);ic.fillStyle='#fffdf8';ic.fillRect(0,0,W,W);if(showGuide){gc.save();gc.strokeStyle='#829b87';gc.globalAlpha=.65;gc.lineWidth=3.5/Math.sqrt(cam.z);gc.setLineDash([11,9]);gc.lineCap='round';gc.lineJoin='round';for(const p of steps[index].g)gc.stroke(path(p));gc.restore()}for(const l of order){if(lessonId===4&&(steps[index].layer.startsWith('food')!==l.startsWith('food')))continue;if(lessonId===5&&(steps[index].layer.startsWith('bed')!==l.startsWith('bed')))continue;if(l==='sketch'&&index>=3)continue;ic.globalAlpha=l==='sketch'&&index>0?.32:1;ic.drawImage(buffers[l],0,0)}ic.globalAlpha=1}
 function resize(){const r=paper.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);view={w:r.width,h:r.height,d,s:1};for(const c of [guide,ink]){c.width=Math.max(1,Math.round(r.width*d));c.height=Math.max(1,Math.round(r.height*d))}draw()}
 new ResizeObserver(resize).observe(paper);
 function camera(x,y,z,animate=true){target={x,y,z:Math.min(4,Math.max(1,z))};cancelAnimationFrame(animation);if(!animate||matchMedia('(prefers-reduced-motion: reduce)').matches){cam={...target};draw();return}const from={...cam},start=performance.now();function tick(now){const t=Math.min(1,(now-start)/340),a=1-Math.pow(1-t,3);cam={x:from.x+(target.x-from.x)*a,y:from.y+(target.y-from.y)*a,z:from.z+(target.z-from.z)*a};draw();if(t<1)animation=requestAnimationFrame(tick)}animation=requestAnimationFrame(tick)}
@@ -509,12 +548,12 @@ function requestClear(scope){if(active||pan||clearConfirm.open)return;clearScope
 $('#cancelClear').onclick=()=>clearConfirm.close();
 $('#confirmClear').onclick=()=>{if(!clearConfirm.open)return;clearConfirm.close();if(clearScope==='step'){record();strokes=strokes.filter(s=>s.step!==index);rebuild();persist();buttons();toast('Шаг очищен');return}strokes=[];undo=[];redo=[];index=0;showGuide=true;$('#guideToggle').classList.add('active');$('#guideToggle').setAttribute('aria-pressed','true');$('#leave').hidden=true;$('#name').value='';$('#result').removeAttribute('src');rebuild();ui(false);$('#restartAll').focus();toast('Начинаем заново')};
 $('#clear').onclick=()=>requestClear('step');$('#restartAll').onclick=()=>requestClear('all');
-$('#prev').onclick=()=>{if(active||pan)return;if(index>0){index--;ui()}};$('#next').onclick=()=>{if(active||pan)return;if(index<steps.length-1){index++;ui();return}if(!strokes.some(s=>!['sketch','toyLine','toyColor','foodLine','foodColor'].includes(s.layer)&&s.tool!=='eraser')){toast('Сначала нарисуй котика');return}if(lessonId===3&&!strokes.some(s=>s.layer==='toyLine'&&s.tool==='brush')){toast('Сначала нарисуй клубочек');return}if(lessonId===4&&!strokes.some(s=>s.layer==='foodLine'&&s.tool==='brush')){toast('Сначала нарисуй хлебушек');return}const c=document.createElement('canvas');c.width=c.height=760;const ctx=c.getContext('2d');for(const l of order.filter(l=>l!=='sketch'&&!l.startsWith('toy')&&!l.startsWith('food')))ctx.drawImage(buffers[l],0,0,760,760);$('#result').src=c.toDataURL('image/png');$('#original').src=lesson.art;$('#revealName').textContent=lesson.name;$('#name').value=$('#name').value.trim()||lesson.name;$('#revealNext').textContent=lessonId===4?'Открыто кормление! Покорми своего питомца в комнате.':lessonId===3?'Теперь можно играть с клубочком и открыть следующего котика!':'Следующий секретный котик откроется после сохранения.';$('#toyReward').hidden=lessonId!==3&&lessonId!==4;toySrc=null;foodSrc=null;if(lessonId===3){toySrc=exportToy();if(!toySrc){toast('Клубочек пустой — нарисуй его');return}$('#toyResult').src=toySrc}if(lessonId===4){foodSrc=exportToy('food');if(!foodSrc){toast('Хлебушек пустой — нарисуй его');return}$('#toyResult').src=foodSrc;$('#toyResult').alt='Твой хлебушек';$('#rewardLabel').textContent='Новая еда: твой хлебушек!'}$('#finish').hidden=false};
+$('#prev').onclick=()=>{if(active||pan)return;if(index>0){index--;ui()}};$('#next').onclick=()=>{if(active||pan)return;if(index<steps.length-1){index++;ui();return}if(!strokes.some(s=>!['sketch','toyLine','toyColor','foodLine','foodColor','bedLine','bedColor'].includes(s.layer)&&s.tool!=='eraser')){toast('Сначала нарисуй котика');return}if(lessonId===3&&!strokes.some(s=>s.layer==='toyLine'&&s.tool==='brush')){toast('Сначала нарисуй клубочек');return}if(lessonId===4&&!strokes.some(s=>s.layer==='foodLine'&&s.tool==='brush')){toast('Сначала нарисуй хлебушек');return}if(lessonId===5&&!strokes.some(s=>s.layer==='bedLine'&&s.tool==='brush')){toast('Сначала нарисуй лежанку');return}const c=document.createElement('canvas');c.width=c.height=760;const ctx=c.getContext('2d');for(const l of order.filter(l=>l!=='sketch'&&!l.startsWith('toy')&&!l.startsWith('food')&&!l.startsWith('bed')))ctx.drawImage(buffers[l],0,0,760,760);$('#result').src=c.toDataURL('image/png');$('#original').src=lesson.art;$('#revealName').textContent=lesson.name;$('#name').value=$('#name').value.trim()||lesson.name;$('#revealNext').textContent=lessonId===5?'Новая лежанка и функция сна открываются после сохранения!':lessonId===4?'Открыто кормление! Покорми своего питомца в комнате.':lessonId===3?'Теперь можно играть с клубочком и открыть следующего котика!':'Следующий секретный котик откроется после сохранения.';$('#toyReward').hidden=![3,4,5].includes(lessonId);toySrc=null;foodSrc=null;bedSrc=null;if(lessonId===3){toySrc=exportToy();if(!toySrc){toast('Клубочек пустой — нарисуй его');return}$('#toyResult').src=toySrc}if(lessonId===4){foodSrc=exportToy('food');if(!foodSrc){toast('Хлебушек пустой — нарисуй его');return}$('#toyResult').src=foodSrc;$('#toyResult').alt='Твой хлебушек';$('#rewardLabel').textContent='Новая еда: твой хлебушек!'}if(lessonId===5){bedSrc=exportToy('bed');if(!bedSrc){toast('Лежанка пустая — нарисуй её');return}$('#toyResult').src=bedSrc;$('#toyResult').alt='Твоя лежанка';$('#rewardLabel').textContent='Новый предмет: твоя лежанка!'}$('#finish').hidden=false};
 $('#plus').onclick=()=>{if(!pan)camera(cam.x,cam.y,cam.z*1.28)};$('#minus').onclick=()=>{if(!pan)camera(cam.x,cam.y,cam.z/1.28)};$('#fit').onclick=()=>{if(!pan)camera(W/2,W/2,1)};
 $('#mini').onclick=$('#refimg').onclick=()=>$('#preview').hidden=false;$('#closePreview').onclick=()=>$('#preview').hidden=true;$('#edit').onclick=()=>$('#finish').hidden=true;$('#exit').onclick=()=>$('#leave').hidden=false;$('#stay').onclick=()=>$('#leave').hidden=true;$('#leaveYes').onclick=()=>{persist();location.href='world.html'};$('#restart').onclick=()=>requestClear('all');
-let toySrc=null,foodSrc=null;
+let toySrc=null,foodSrc=null,bedSrc=null;
 function exportToy(kind='toy'){const c=document.createElement('canvas');c.width=c.height=W;const ctx=c.getContext('2d',{willReadFrequently:true});for(const l of [kind+'Color',kind+'Line'])ctx.drawImage(buffers[l],0,0);const d=ctx.getImageData(0,0,W,W).data;let x0=W,y0=W,x1=-1,y1=-1;for(let y=0;y<W;y++)for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>12){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(x1<x0)return null;const w=x1-x0+1,h=y1-y0+1,out=document.createElement('canvas'),sc=Math.min(1,320/Math.max(w,h));out.width=Math.max(1,Math.ceil(w*sc));out.height=Math.max(1,Math.ceil(h*sc));out.getContext('2d').drawImage(c,x0,y0,w,h,0,0,out.width,out.height);return out.toDataURL('image/png')}
-$('#save').onclick=()=>{try{const cats=DL.cats();cats.unshift({id:globalThis.crypto?.randomUUID?.()||String(Date.now()),lessonId,src:$('#result').src,name:$('#name').value.trim()||lesson.name,desc:'Мой рисунок',...(toySrc?{toySrc}:{}),...(foodSrc?{foodSrc}:{})});localStorage.setItem('drawlings-cats',JSON.stringify(cats));localStorage.removeItem(draftKey);try{sessionStorage.setItem('drawlings-select-new','1')}catch{}location.href='world.html#collection'}catch(e){toast('Нет места для сохранения. Черновик не удалён.')}};
+$('#save').onclick=()=>{try{const cats=DL.cats();cats.unshift({id:globalThis.crypto?.randomUUID?.()||String(Date.now()),lessonId,src:$('#result').src,name:$('#name').value.trim()||lesson.name,desc:'Мой рисунок',...(toySrc?{toySrc}:{}),...(foodSrc?{foodSrc}:{}),...(bedSrc?{bedSrc}:{})});localStorage.setItem('drawlings-cats',JSON.stringify(cats));localStorage.removeItem(draftKey);try{sessionStorage.setItem('drawlings-select-new','1')}catch{}location.href='world.html#collection'}catch(e){toast('Нет места для сохранения. Черновик не удалён.')}};
 $('#prev').setAttribute('aria-label','Предыдущий этап');
 const portraitQuery=matchMedia('(orientation: portrait)');
 const studioHeader=$('.studiohead'),lessonNav=$('.lessonnav'),instructionPanel=$('#instructionPanel'),instructionToggle=$('#instructionToggle'),instructionText=$('#instruction'),stageInfo=$('#stageInfo'),focusButton=$('#focusMode');
