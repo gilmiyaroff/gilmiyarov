@@ -6,17 +6,19 @@ const lessons=[
 {id:3,name:'Мозаика',art:'assets/14-calico-yarn.png',description:'Игривая трёхцветная кошечка'},
 {id:4,name:'Тостик',art:'assets/06-toast-cat.png',description:'Котик в хлебушке'},
 {id:5,name:'Соня',art:'assets/22-sleepy-star-tabby.png',description:'Сонный полосатый котик со звёздочками'},
-{id:6,name:'Elegant Black',art:'assets/16-elegant-black.png',description:'Элегантный чёрный кот с золотыми глазами'}
+{id:6,name:'Elegant Black',art:'assets/16-elegant-black.png',description:'Элегантный чёрный кот с золотыми глазами'},
+{id:7,name:'Цветочек',art:'assets/28-floral-pot-tabby.png',description:'Весёлый полосатый котёнок с цветами'}
 ];
 function cats(){try{const a=JSON.parse(localStorage.getItem('drawlings-cats')||'[]');return Array.isArray(a)?a.filter(c=>c&&typeof c.src==='string'):[]}catch{return []}}
 function lessonId(c){return Number(c.lessonId)||1}
 function validArt(src){return typeof src==='string'&&src.startsWith('data:image/png;')}
-function completed(id,a=cats()){return a.some(c=>lessonId(c)===id&&(id!==3||validArt(c.toySrc))&&(id!==4||validArt(c.foodSrc))&&(id!==5||validArt(c.bedSrc)))}
+function completed(id,a=cats()){return a.some(c=>lessonId(c)===id&&(id!==3||validArt(c.toySrc))&&(id!==4||validArt(c.foodSrc))&&(id!==5||validArt(c.bedSrc))&&(id!==7||validArt(c.plantSrc)))}
 function unlocked(id,a=cats()){return lessons.some(l=>l.id===id)&&lessons.filter(l=>l.id<id).every(l=>completed(l.id,a))}
 function next(a=cats()){return lessons.find(l=>unlocked(l.id,a)&&!completed(l.id,a))||lessons[0]}
 function yarn(a=cats()){return a.find(c=>lessonId(c)===3&&typeof c.toySrc==='string'&&c.toySrc.startsWith('data:image/png;'))?.toySrc||null}
 function bread(a=cats()){return a.find(c=>lessonId(c)===4&&validArt(c.foodSrc))?.foodSrc||null}
 function bed(a=cats()){return a.find(c=>lessonId(c)===5&&validArt(c.bedSrc))?.bedSrc||null}
+function plant(a=cats()){return a.find(c=>lessonId(c)===7&&validArt(c.plantSrc))?.plantSrc||null}
 const total=32,pageSize=9;
 function style(){
  if(document.getElementById('dl-album-style'))return;
@@ -111,5 +113,5 @@ function cards(root,a=cats(),opts={}){
  root.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.stopPropagation();if(e.target.tagName==='SELECT')return;e.preventDefault();go(page+(e.key==='ArrowRight'?1:-1))}});
  nav.append(prev,dots,label,nextButton);root.append(header,track,nav);sync();
 }
-return {lessons,total,pageSize,cats,lessonId,completed,unlocked,next,yarn,bread,bed,cards};
+return {lessons,total,pageSize,cats,lessonId,completed,unlocked,next,yarn,bread,bed,plant,cards};
 })();
