@@ -5,7 +5,8 @@ const lessons=[
 {id:2,name:'Дымок',art:'assets/08-british-grey.png',description:'Спокойный британец'},
 {id:3,name:'Мозаика',art:'assets/14-calico-yarn.png',description:'Игривая трёхцветная кошечка'},
 {id:4,name:'Тостик',art:'assets/06-toast-cat.png',description:'Котик в хлебушке'},
-{id:5,name:'Соня',art:'assets/22-sleepy-star-tabby.png',description:'Сонный полосатый котик со звёздочками'}
+{id:5,name:'Соня',art:'assets/22-sleepy-star-tabby.png',description:'Сонный полосатый котик со звёздочками'},
+{id:6,name:'Elegant Black',art:'assets/16-elegant-black.png',description:'Элегантный чёрный кот с золотыми глазами'}
 ];
 function cats(){try{const a=JSON.parse(localStorage.getItem('drawlings-cats')||'[]');return Array.isArray(a)?a.filter(c=>c&&typeof c.src==='string'):[]}catch{return []}}
 function lessonId(c){return Number(c.lessonId)||1}
