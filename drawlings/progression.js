@@ -28,7 +28,7 @@ function saveFree(src,referenceKey,action,name,drawingMs){
  if(!validArt(src))throw Error('Empty drawing');
  const id=globalThis.crypto?.randomUUID?.()||String(Date.now()),now=new Date().toISOString();
  if(referenceKey){const a=cats(),i=a.findIndex((c,j)=>freeKey(c,j)===referenceKey);if(i<0)throw Error('Reference unavailable');const old=a[i];
- if(action==='replace'){a[i]={...old,src,drawingMs:Math.round(drawingMs),redrawnAt:now};}
+ if(action==='replace'){a[i]={...old,src,drawingMs:Math.round(drawingMs),redrawnAt:now};if(!old.id){const oldKey=petKey(old),newKey=petKey(a[i]),all=statsStore();if(oldKey!==newKey&&all[oldKey]){all[newKey]=all[oldKey];localStorage.setItem(statsKey,JSON.stringify(all))}}}
  else if(action==='new'){a.unshift({...old,id,src,name:String(name||old.name).trim().slice(0,32)||old.name,openedAt:now,drawingMs:Math.round(drawingMs)});}
  else throw Error('Unknown save action');
  localStorage.setItem('drawlings-cats',JSON.stringify(a));
