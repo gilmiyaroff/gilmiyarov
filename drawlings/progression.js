@@ -7,18 +7,33 @@ const lessons=[
 {id:4,name:'Тостик',art:'assets/06-toast-cat.png',description:'Котик в хлебушке'},
 {id:5,name:'Соня',art:'assets/22-sleepy-star-tabby.png',description:'Сонный полосатый котик со звёздочками'},
 {id:6,name:'Elegant Black',art:'assets/16-elegant-black.png',description:'Элегантный чёрный кот с золотыми глазами'},
-{id:7,name:'Цветочек',art:'assets/28-floral-pot-tabby.png',description:'Весёлый полосатый котёнок с цветами'}
+{id:7,name:'Цветочек',art:'assets/28-floral-pot-tabby.png',description:'Весёлый полосатый котёнок с цветами'},
+{id:8,name:'Тим и Том',art:'assets/11-hugging-cats.png',description:'Неразлучные друзья'},
+{id:9,name:'Коробочка',art:'assets/12-cat-in-box.png',description:'Любопытный любитель пряток'}
 ];
 function cats(){try{const a=JSON.parse(localStorage.getItem('drawlings-cats')||'[]');return Array.isArray(a)?a.filter(c=>c&&typeof c.src==='string'):[]}catch{return []}}
 function lessonId(c){return Number(c.lessonId)||1}
 function validArt(src){return typeof src==='string'&&src.startsWith('data:image/png;')}
-function completed(id,a=cats()){return a.some(c=>lessonId(c)===id&&(id!==3||validArt(c.toySrc))&&(id!==4||validArt(c.foodSrc))&&(id!==5||validArt(c.bedSrc))&&(id!==7||validArt(c.plantSrc)))}
+function completed(id,a=cats()){return a.some(c=>lessonId(c)===id&&(id!==3||validArt(c.toySrc))&&(id!==4||validArt(c.foodSrc))&&(id!==5||validArt(c.bedSrc))&&(id!==7||validArt(c.plantSrc))&&(id!==9||validArt(c.boxSrc)))}
 function unlocked(id,a=cats()){return lessons.some(l=>l.id===id)&&lessons.filter(l=>l.id<id).every(l=>completed(l.id,a))}
 function next(a=cats()){return lessons.find(l=>unlocked(l.id,a)&&!completed(l.id,a))||lessons[0]}
 function yarn(a=cats()){return a.find(c=>lessonId(c)===3&&typeof c.toySrc==='string'&&c.toySrc.startsWith('data:image/png;'))?.toySrc||null}
 function bread(a=cats()){return a.find(c=>lessonId(c)===4&&validArt(c.foodSrc))?.foodSrc||null}
 function bed(a=cats()){return a.find(c=>lessonId(c)===5&&validArt(c.bedSrc))?.bedSrc||null}
 function plant(a=cats()){return a.find(c=>lessonId(c)===7&&validArt(c.plantSrc))?.plantSrc||null}
+function box(a=cats()){return a.find(c=>lessonId(c)===9&&validArt(c.boxSrc))?.boxSrc||null}
+function freeKey(c,i){return c.id||'legacy-'+i}
+function freeDrawings(){try{const v=JSON.parse(localStorage.getItem('drawlings-free-drawings')||'[]');return Array.isArray(v)?v:[]}catch{return []}}
+function saveFree(src,referenceKey,action,name,drawingMs){
+ if(!validArt(src))throw Error('Empty drawing');
+ const id=globalThis.crypto?.randomUUID?.()||String(Date.now()),now=new Date().toISOString();
+ if(referenceKey){const a=cats(),i=a.findIndex((c,j)=>freeKey(c,j)===referenceKey);if(i<0)throw Error('Reference unavailable');const old=a[i];
+ if(action==='replace'){a[i]={...old,src,drawingMs:Math.round(drawingMs),redrawnAt:now};}
+ else if(action==='new'){a.unshift({...old,id,src,name:String(name||old.name).trim().slice(0,32)||old.name,openedAt:now,drawingMs:Math.round(drawingMs)});}
+ else throw Error('Unknown save action');
+ localStorage.setItem('drawlings-cats',JSON.stringify(a));
+ }else{const a=freeDrawings();a.unshift({id,src,name:String(name||'Мой рисунок').trim().slice(0,32)||'Мой рисунок',createdAt:now,drawingMs:Math.round(drawingMs)});localStorage.setItem('drawlings-free-drawings',JSON.stringify(a))}
+}
 // Small per-pet counters are stored separately from large PNG drawings.
 const statsKey='mysyq-pet-stats-v1';
 function petKey(c){if(c.id)return String(c.id);let h=2166136261;for(let i=0;i<c.src.length;i++)h=Math.imul(h^c.src.charCodeAt(i),16777619);return 'legacy-'+lessonId(c)+'-'+(h>>>0).toString(36)}
@@ -184,5 +199,5 @@ function cards(root,a=cats(),opts={}){
  root.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.stopPropagation();if(e.target.tagName==='SELECT')return;e.preventDefault();go(page+(e.key==='ArrowRight'?1:-1))}});
  nav.append(prev,dots,label,nextButton);root.append(header,track,nav);sync();
 }
-return {lessons,total,pageSize,cats,lessonId,completed,unlocked,next,yarn,bread,bed,plant,cards,petStats,addStat,renamePet};
+return {lessons,total,pageSize,cats,lessonId,completed,unlocked,next,yarn,bread,bed,plant,box,freeKey,freeDrawings,saveFree,cards,petStats,addStat,renamePet};
 })();
