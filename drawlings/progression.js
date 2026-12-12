@@ -88,6 +88,11 @@ function style(){
 @media(max-height:600px) and (orientation:landscape){.dl-album .secretart{height:clamp(24px,8dvh,46px)}.dl-album .secretcard{padding:4px;gap:2px}.dl-album .secretcard.available,.dl-album .secretcard.selected{padding:3px}.dl-album .dl-page{gap:5px}.dl-album .dl-top{margin-bottom:5px}.dl-album .dl-nav{margin-top:5px}.dl-album .dl-nav button{height:28px}.dl-album .secretcard small{font-size:9px}.dl-album .dl-actions button,.dl-album .dl-actions a{padding:3px}}
 
 .dl-album .secretcard.discovered{cursor:pointer}
+.dl-album .secretcard.dl-quick-select .dl-actions{margin-top:auto}
+.dl-album .secretcard.dl-quick-select .dl-actions .dl-use{min-height:40px;width:100%;font-size:clamp(12px,2.8vw,15px);padding:7px 4px;display:flex;align-items:center;justify-content:center}
+.dl-album .secretcard.dl-quick-select .dl-actions .dl-use:active{filter:brightness(.9)}
+.dl-album .secretcard.dl-quick-select .dl-actions .dl-use:focus-visible{outline:2px solid #40382e;outline-offset:2px}
+@media(max-height:600px) and (orientation:landscape){.dl-album .secretcard.dl-quick-select .dl-actions .dl-use{min-height:32px;padding:4px;font-size:12px}}
 .dl-album .secretcard.discovered:focus-visible{outline:2px solid #526c50;outline-offset:2px}
 .dl-profile{box-sizing:border-box;width:min(92vw,760px);max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));margin:auto;padding:clamp(10px,2dvh,20px);border:1px solid #d8cdbb;border-radius:22px;background:#fffaf1;color:#40382e;overflow:hidden;box-shadow:0 12px 55px #40382e55;font:14px/1.2 system-ui,sans-serif}
 .dl-profile[open]{display:flex;flex-direction:column;gap:clamp(5px,1.2dvh,12px)}
@@ -144,13 +149,15 @@ function cards(root,a=cats(),opts={}){
     let chosen=variants.find(({c,i})=>byKey(c,i)===opts.activeKey)||variants[0];let sel=null;
     const pair=el('div','dl-pair'),makeArt=(src,label)=>{const d=el('div'),im=el('img');im.src=src;im.alt=label;im.draggable=false;d.append(im,el('small','',label));return [d,im]};
     const [original]=makeArt(l.art,'Прообраз'),[own,ownImg]=makeArt(chosen.c.src,'Мой котик');pair.append(original,own);art.append(pair);
-    const update=()=>{ownImg.src=chosen.c.src;hint.textContent=chosen.c.name||'Мой котик';card.classList.toggle('selected',byKey(chosen.c,chosen.i)===opts.activeKey)};
-    update();card.append(art,title,hint);
+    const quickSelect=typeof opts.onSelect==='function';
+    if(quickSelect)card.classList.add('dl-quick-select');
+    const update=()=>{ownImg.src=chosen.c.src;const name=chosen.c.name||l.name||'Мой котик';if(quickSelect)title.textContent=name;else hint.textContent=name;art.setAttribute('aria-label','Открыть карточку '+name);card.classList.toggle('selected',byKey(chosen.c,chosen.i)===opts.activeKey)};
+    update();card.append(art,title);if(!quickSelect)card.append(hint);
     if(variants.length>1){sel=el('select','dl-variants');sel.setAttribute('aria-label','Выбрать рисунок котика '+id);variants.forEach((v,j)=>{const opt=el('option','',v.c.name||'Рисунок '+(j+1));opt.value=String(j);sel.append(opt)});sel.value=String(variants.indexOf(chosen));sel.onchange=()=>{chosen=variants[Number(sel.value)];update()};card.append(sel)}
-    const actions=el('div','dl-actions'),details=el('button','dl-use','Карточка');details.type='button';
+    const actions=el('div','dl-actions'),details=el('button','dl-use',quickSelect?'Выбрать':'Карточка');details.type='button';
     const openProfile=()=>profile(chosen.c,l,{...opts,activeKeyForCat:byKey(chosen.c,chosen.i),onSelect:opts.onSelect?()=>opts.onSelect(chosen.c,chosen.i):null},()=>{update();if(sel)sel.options[sel.selectedIndex].textContent=chosen.c.name;});
-    details.onclick=e=>{e.stopPropagation();openProfile()};actions.append(details);card.append(actions);
-    art.tabIndex=0;art.setAttribute('role','button');art.setAttribute('aria-label','Открыть карточку '+l.name);art.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openProfile()}};
+    details.onclick=e=>{e.stopPropagation();if(quickSelect){opts.onSelect(chosen.c,chosen.i);return}openProfile()};actions.append(details);card.append(actions);
+    art.tabIndex=0;art.setAttribute('role','button');art.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();openProfile()}};
     card.onclick=e=>{if(!e.target.closest('button,select,a'))openProfile()}
    }else{
     const num=el('b','dl-number',String(id).padStart(2,'0'));art.append(num);
