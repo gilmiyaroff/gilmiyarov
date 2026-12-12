@@ -174,7 +174,7 @@
 @media(max-width:370px){#app .studiohead #undo,#app .studiohead #redo,#app .studiohead #prev,#app .studiohead #next{width:31px;min-width:31px}}
 
 
-/* Lesson navigation is separate from drawing history. The narrow-phone title has its own row. */
+/* Single-row lesson navigation, stage title and drawing history at every width. */
 #app{--lesson-head-height:48px;--lesson-head-offset:55px}
 #app .studiohead,#app.portrait .studiohead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"steps stage history";height:var(--lesson-head-height);min-height:var(--lesson-head-height);padding:3px 6px;gap:8px;align-items:center}
 #app .studiohead .lesson-steps{grid-area:steps;display:flex;align-items:center;gap:5px;min-width:0}
@@ -198,20 +198,37 @@
  #app .studiohead .lesson-steps #exit,#app .studiohead .lesson-steps #prev,#app .studiohead .lesson-steps #next,#app .studiohead .drawing-history #undo,#app .studiohead .drawing-history #redo{height:32px;min-height:32px}
  #app #focusMode{top:calc(var(--top) + var(--lesson-head-offset) + 90px)}
 }
+/* Keep both the title and step count in the same horizontal line. */
+#app .studiohead #stageInfo,#app.portrait .studiohead #stageInfo{grid-template-columns:auto minmax(0,1fr);justify-content:stretch;max-width:420px;justify-self:center;position:relative;padding:0 3px 4px}
+#app .studiohead #stageInfo .progress{position:absolute;bottom:0;left:3px;right:3px;margin:0;height:3px}
+#app .studiohead #stageInfo strong{text-align:left}
+#app .studiohead .lesson-steps #next .compact-label{display:none}
 @media(max-width:620px){
- #app{--lesson-head-height:78px;--lesson-head-offset:85px}
- #app .studiohead,#app.portrait .studiohead{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:40px minmax(0,1fr);grid-template-areas:"steps history" "stage stage";gap:2px 4px;padding:3px 5px}
- #app .studiohead #stageInfo,#app.portrait .studiohead #stageInfo{padding:0 5px 2px;grid-template-columns:auto minmax(0,max-content);justify-content:center}
+ #app .studiohead,#app.portrait .studiohead{grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(0,1fr);grid-template-areas:"steps stage history";gap:4px;padding:3px 4px}
  #app .studiohead .lesson-steps{gap:3px}
- #app .studiohead .lesson-steps #prev,#app .studiohead .lesson-steps #next{font-size:12px;padding:0 6px;gap:2px}
- #app .studiohead .lesson-steps #exit{width:30px;min-width:30px}
- #app .studiohead .drawing-history{gap:2px;padding-left:4px}
- #app .studiohead .drawing-history #undo,#app .studiohead .drawing-history #redo{width:35px;min-width:35px}
+ #app .studiohead .lesson-steps #exit{width:28px;min-width:28px}
+ #app .studiohead .lesson-steps #prev{width:32px;min-width:32px;padding:0}
+ #app .studiohead .lesson-steps #prev span{display:none}
+ #app .studiohead .lesson-steps #next{font-size:12px;padding:0 5px;gap:2px}
+ #app .studiohead .lesson-steps #next .full-label{display:none}
+ #app .studiohead .lesson-steps #next .compact-label{display:inline}
+ #app .studiohead .lesson-steps #next svg{width:13px;height:13px}
+ #app .studiohead #stageInfo,#app.portrait .studiohead #stageInfo{gap:0 3px;padding:0 1px 4px}
+ #app .studiohead #stageInfo small{font-size:10px;letter-spacing:0}
+ #app .studiohead #stageInfo strong,#app.portrait .studiohead #stageInfo strong{font-size:12px}
+ #app .studiohead #stageInfo .progress{left:1px;right:1px}
+ #app .studiohead .drawing-history{gap:2px;padding-left:3px}
+ #app .studiohead .drawing-history #undo,#app .studiohead .drawing-history #redo{width:32px;min-width:32px}
 }
-@media(max-width:350px){
- #app .studiohead .lesson-steps #prev,#app .studiohead .lesson-steps #next{padding:0 5px;font-size:11px}
- #app .studiohead .lesson-steps #prev svg,#app .studiohead .lesson-steps #next svg{width:12px;height:12px}
- #app .studiohead .drawing-history #undo,#app .studiohead .drawing-history #redo{width:31px;min-width:31px}
+@media(max-width:360px){
+ #app .studiohead,#app.portrait .studiohead{gap:3px;padding-inline:3px}
+ #app .studiohead .lesson-steps{gap:2px}
+ #app .studiohead .lesson-steps #exit{width:24px;min-width:24px}
+ #app .studiohead .lesson-steps #prev{width:28px;min-width:28px}
+ #app .studiohead .lesson-steps #next{padding:0 4px;font-size:11px}
+ #app .studiohead .lesson-steps #next svg{display:none}
+ #app .studiohead .drawing-history #undo,#app .studiohead .drawing-history #redo{width:29px;min-width:29px}
+ #app .studiohead #stageInfo strong,#app.portrait .studiohead #stageInfo strong{font-size:11px}
 }
 #app.focusmode #focusMode,#app.portrait.focusmode #focusMode{top:var(--top)}
 </style></head><body><div id="app">
@@ -756,8 +773,8 @@ historyGroup.className='drawing-history';historyGroup.setAttribute('role','group
 function syncStepNav(){
  const final=index===steps.length-1;
  $('#prev').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5-7 7 7 7"/></svg><span>Назад</span>';
- $('#next').innerHTML=final?'<span>Готово</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>':'<span>Следующий шаг</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 5 7 7-7 7"/></svg>';
- $('#next').setAttribute('aria-label',final?'Завершить рисунок':'Следующий шаг');$('#next').title=final?'Завершить рисунок':'Следующий шаг';$('#prev').title='Предыдущий шаг';stageInfo.title='Инструкция: '+steps[index].t;
+ $('#next').innerHTML=final?'<span>Готово</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>':'<span class="full-label">Следующий шаг</span><span class="compact-label">Далее</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 5 7 7-7 7"/></svg>';
+ $('#next').setAttribute('aria-label',final?'Завершить рисунок':'Следующий шаг');$('#next').title=final?'Завершить рисунок':'Следующий шаг';$('#prev').title='Предыдущий шаг';stageInfo.title='Инструкция: '+steps[index].t;stageInfo.setAttribute('aria-label','Шаг '+(index+1)+' из '+steps.length+': '+steps[index].t+'. Открыть инструкцию');
 }
 function syncLayout(){
  const portrait=portraitQuery.matches;$('#app').classList.toggle('portrait',portrait);setInstructionOpen(false);
