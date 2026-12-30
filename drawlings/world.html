@@ -45,6 +45,14 @@
 .toy-draw-entry{display:flex;justify-content:center;min-height:44px;width:100%;margin-top:8px}
 .toy-section-note{margin:3px 0 8px;font-size:12px!important}
 #toy.string.default-star svg{filter:drop-shadow(0 3px 2px #6c422a30)}
+#toy.rolling-default{width:44px;height:44px;background:none;border:0;box-shadow:none}
+#toy.rolling-default svg{display:block;width:100%;height:100%;filter:drop-shadow(0 3px 3px #66432966)}
+/* Keep rolling sprites centered and soften the run cycle. */
+.moving.chasing #pet{animation:chaseHop .42s ease-in-out infinite}
+.moving.chasing.flip #pet{animation:chaseHopFlip .42s ease-in-out infinite}
+@keyframes chaseHop{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5%) rotate(1deg)}}
+@keyframes chaseHopFlip{0%,100%{transform:scaleX(-1) translateY(0)}50%{transform:scaleX(-1) translateY(-3.5%) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.moving.chasing #pet{animation:none!important}}
 @media(max-width:550px){.toy-section{margin:15px 0 8px}.toycard{min-height:104px}.toycard svg,.toycard img{width:56px;height:56px}}
 
 /* The room keeps four large, stable buttons; secondary controls live in the menu. */
@@ -90,6 +98,7 @@ let active=read('drawlings-active',null);function key(c,i){return c.id||'legacy-
 try{if(sessionStorage.getItem('drawlings-select-new')==='1'){sessionStorage.removeItem('drawlings-select-new');if(cats.length){active=key(cats[0],0);write('drawlings-active',active)}}}catch{}
 let cat=cats.find((c,i)=>key(c,i)===active)||null,mode='',pos={x:0,y:0},target=null,ball=null,drag=null,anchor=null,last=0,toastTimer=0;
 let ropeNodes=[],wandRenderVersion=0,toySelectedSrc=null;
+let chase={moving:false,speed:0,faceTime:0,caught:false};
 let lifeState='idle',nextLife=0,manualTap=null,bubbleTimer=0,artVersion=0;
 // Track only time spent with this pet in the visible room. Sleeping starts on arrival at the bed.
 let statClock=performance.now(),statVisible=!document.hidden;
@@ -153,7 +162,7 @@ function placeCat(){renderBed();renderPlant();renderBox();const b=bounds();pos={
 function renderPos(){wrap.style.left=pos.x+'px';wrap.style.top=pos.y+'px'}
 function renderCat(){renderPlant();renderBox();$('sleep').hidden=!DL.bed(cats);$('sleep').disabled=!cat||!DL.bed(cats);renderBed();$('feed').hidden=!DL.bread(cats);$('feed').disabled=!cat||!DL.bread(cats);$('careGroup').hidden=$('feed').hidden&&$('sleep').hidden;wrap.hidden=!cat;$('empty').hidden=!!cat;$('play').disabled=!cat;$('petlabel').hidden=!cat;if(cat){displayArt(cat);pet.alt=cat.name||'Котик';$('petname').textContent=cat.name||'Котик';placeCat()}else{artVersion++;pet.removeAttribute('src')}}
 function setLocation(i){loc=i;write('drawlings-location',i);scene.style.backgroundImage='url("assets/locations/'+scenes[i].img+'")';$('place').textContent=scenes[i].name;stopPlay();requestAnimationFrame(()=>{view.scrollLeft=(scene.clientWidth-view.clientWidth)/2;placeCat()})}
-function stopPlay(){flushPetStats();wrap.classList.remove('box-hiding');boxItem.hidden=true;boxDrag=null;clearTimeout(feedTimer);$('foodItem').hidden=true;wrap.classList.remove('feeding','sleeping');$('sleepLabel').textContent='Спать';$('sleep').classList.remove('active');mode='';ball=null;drag=null;anchor=null;target=null;toy.hidden=true;rope.setAttribute('hidden','');ropeNodes=[];toy.style.rotate='';toy.style.width='';toy.style.height='';toySelectedSrc=null;wandRenderVersion++;view.classList.remove('playing');$('play').classList.remove('active');$('hint').hidden=true;wrap.classList.remove('moving');$('pannote').hidden=false;resetLife()}
+function stopPlay(){flushPetStats();wrap.classList.remove('box-hiding');boxItem.hidden=true;boxDrag=null;clearTimeout(feedTimer);$('foodItem').hidden=true;wrap.classList.remove('feeding','sleeping');$('sleepLabel').textContent='Спать';$('sleep').classList.remove('active');mode='';ball=null;drag=null;anchor=null;target=null;toy.hidden=true;rope.setAttribute('hidden','');ropeNodes=[];toy.style.rotate='';toy.style.transform='';wrap.classList.remove('chasing');chase={moving:false,speed:0,faceTime:0,caught:false};toy.style.width='';toy.style.height='';toySelectedSrc=null;wandRenderVersion++;view.classList.remove('playing');$('play').classList.remove('active');$('hint').hidden=true;wrap.classList.remove('moving');$('pannote').hidden=false;resetLife()}
 function openPanel(title){flushPetStats();resetLife();$('panelTitle').textContent=title;$('panelBody').replaceChildren();$('drawer').hidden=false;$('close').focus();return $('panelBody')}
 function closePanel(){flushPetStats();$('drawer').hidden=true;resetLife()}
 function makeCard(img,name,selected,fn,kind=''){const b=document.createElement('button');b.className='card '+kind+(selected?' selected':'');const im=document.createElement('img');im.src=img;im.alt='';const s=document.createElement('strong');s.textContent=name;b.append(im,s);b.onclick=fn;return b}
@@ -195,10 +204,11 @@ function showToys(){
 function startPlay(m,src=null){
  if(!cat)return;flushPetStats();resetLife();mode=m;setLife('play');view.classList.add('playing');$('play').classList.add('active');$('pannote').hidden=true;$('hint').hidden=false;
  $('hint').textContent=m==='string'?'Возьми палочку и води ею: котик ловит подвеску.':'Коснись пола или проведи пальцем, чтобы бросить игрушку';
- toy.className=m;toy.style.rotate='';toy.style.width='';toy.style.height='';toy.replaceChildren();toySelectedSrc=src||((m==='yarn')?DL.yarn(cats):null);const ver=++wandRenderVersion;
+ toy.className=m;toy.style.rotate='';toy.style.transform='';chase={moving:false,speed:0,faceTime:0,caught:false};wrap.classList.add('chasing');toy.style.width='';toy.style.height='';toy.replaceChildren();toySelectedSrc=src||((m==='yarn')?DL.yarn(cats):null);const ver=++wandRenderVersion;
  if(toySelectedSrc){toy.classList.add('drawn-toy');const im=document.createElement('img');im.alt='';im.onload=()=>{if(ver!==wandRenderVersion)return;const w=im.naturalWidth,h=im.naturalHeight,max=m==='string'?66:70;if(w&&h){toy.style.width=Math.max(12,max*w/Math.max(w,h))+'px';toy.style.height=Math.max(12,max*h/Math.max(w,h))+'px';paintToy()}};im.src=toySelectedSrc;toy.append(im)}
  else if(m==='string'){toy.classList.add('default-star');toy.innerHTML=icons.string}
- const b=bounds();ball={x:clamp(view.scrollLeft+view.clientWidth*.66,35,b.w-35),y:floor(b.h*.79),vx:0,vy:0};
+ else{toy.classList.add('rolling-default');toy.innerHTML=icons[m==='yarn'?'yarn':'ball']}
+ const b=bounds();ball={x:clamp(view.scrollLeft+view.clientWidth*.66,35,b.w-35),y:floor(b.h*.79),vx:0,vy:0,spin:0,spinSign:1};
  toy.hidden=false;rope.toggleAttribute('hidden',m!=='string');target={x:ball.x,y:floor(ball.y)};
  if(m==='string'){anchor=gripPoint(view.scrollLeft+view.clientWidth*.77,b.h*.51);resetRope();updateWand(0)}else paintToy();
 }
@@ -229,6 +239,7 @@ function paintToy(){
    ball.x=end.x;ball.y=end.y+(toy.offsetHeight||47)/2-1;
  }
  toy.style.left=ball.x+'px';toy.style.top=ball.y+'px';
+ if(isRollingMode())toy.style.transform='translate(-50%,-50%) rotate('+(ball.spin||0)+'deg)';
 }
 function updateWand(dt){
  if(!ball||!anchor)return;
@@ -280,11 +291,131 @@ function moveString(e){
 view.addEventListener('pointerdown',e=>{if(mode||!cat||!$('drawer').hidden||e.button!==0||!e.isPrimary)return;manualTap={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:view.scrollLeft,t:performance.now()}});
 view.addEventListener('pointerup',e=>{if(mode||!cat||manualTap?.id!==e.pointerId)return;const p=manualTap;manualTap=null;if(performance.now()-p.t>500||Math.hypot(e.clientX-p.x,e.clientY-p.y)>12||Math.abs(view.scrollLeft-p.scroll)>8)return;const r=pet.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){target=null;DL.addStat(cat,'pets');setLife('happy',1800);bubble('♥');return}const sceneRect=scene.getBoundingClientRect(),y=e.clientY-sceneRect.top;if(y>=scene.clientHeight*.63&&y<=scene.clientHeight*.9){const q=point(e);goTo(q.x,q.y)}});
 view.addEventListener('pointercancel',()=>manualTap=null);
-view.addEventListener('pointerdown',e=>{if(!mode||['feed','bedwalk','sleep','boxwalk','hide','boxready'].includes(mode)||!cat||e.button!==0||!e.isPrimary||!$('drawer').hidden)return;e.preventDefault();view.setPointerCapture(e.pointerId);drag={id:e.pointerId,p:point(e),t:performance.now()};if(mode==='string')moveString(e)});
-view.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;if(mode==='string')moveString(e)});
-view.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;if(mode==='string'){moveString(e)}else if(ball){const p=point(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y;const b=bounds();if(Math.hypot(dx,dy)>12){ball.x=drag.p.x;ball.y=drag.p.y;ball.vx=clamp(dx*3,-b.w*.9,b.w*.9);ball.vy=clamp(dy*3,-b.h*.8,b.h*.8)}else{ball.vx=clamp((p.x-ball.x)*2.3,-b.w*.65,b.w*.65);ball.vy=clamp((p.y-ball.y)*2.3,-b.h*.5,b.h*.5);if(Math.abs(ball.vx)+Math.abs(ball.vy)<20)ball.vx=(p.x>pos.x?1:-1)*b.w*.22}target={x:ball.x,y:ball.y}}drag=null});
-view.addEventListener('pointercancel',()=>drag=null);view.addEventListener('lostpointercapture',()=>drag=null);
-function tick(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;chooseLife(t);if(ball&&mode==='string')updateWand(dt);if(ball&&mode!=='string'){const b=bounds();ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;const f=Math.pow(.35,dt);ball.vx*=f;ball.vy*=f;if(ball.x<20||ball.x>b.w-20){ball.x=clamp(ball.x,20,b.w-20);ball.vx*=-.72}if(ball.y<b.h*.63||ball.y>b.h*.84){ball.y=floor(ball.y);ball.vy*=-.65}if(Math.abs(ball.vx)+Math.abs(ball.vy)>8){toy.style.rotate=(ball.x*1.8)+'deg';target={x:ball.x,y:ball.y}}paintToy()}if(cat&&target&&$('drawer').hidden){const dx=target.x-pos.x,dy=target.y-pos.y,d=Math.hypot(dx,dy),stop=mode?32:5,step=scene.clientHeight*(mode?.35:.19)*dt;if(d>stop){if(Math.abs(dx)>2)wrap.classList.toggle('flip',dx<0);wrap.classList.add('moving');pos.x+=dx/d*Math.min(d-stop/2,step);pos.y+=dy/d*Math.min(d-stop/2,step);const m=mode?45:petMargin();pos.x=clamp(pos.x,m,scene.clientWidth-m);pos.y=floor(pos.y);renderPos();if(mode&&mode!=='string'&&!bedDrag&&!plantDrag&&scene.clientWidth>view.clientWidth){const v=pos.x-view.scrollLeft;if(v<view.clientWidth*.18||v>view.clientWidth*.82)view.scrollLeft=clamp(pos.x-view.clientWidth*.5,0,scene.clientWidth-view.clientWidth)}}else{wrap.classList.remove('moving');if(mode==='bedwalk'){arriveBed()}else if(mode==='boxwalk'){arriveBox()}else if(!mode){target=null;setLife('idle',1500+Math.random()*2800)}else if(mode!=='string'&&ball&&Math.abs(ball.vx)+Math.abs(ball.vy)<8){target=null;bubble('♥');notice('Мур-р-р!')}}}requestAnimationFrame(tick)}
+// Rolling toys use real travelled distance, friction, gentle rebounds and a stable pursuit state.
+function isRollingMode(){return mode==='ball'||mode==='yarn'}
+function rollingRadius(){return Math.max(14,(Math.max(toy.offsetWidth||44,toy.offsetHeight||44))/2)}
+function rollingLimits(){const b=bounds(),r=rollingRadius();return {left:r+4,right:b.w-r-4,top:b.h*.63+Math.min(r*.25,12),bottom:b.h*.84-Math.min(r*.55,20)}}
+function rollFriction(){return clamp(bounds().h*.65,210,580)}
+function rollingPoint(e){const r=scene.getBoundingClientRect(),lim=rollingLimits();return {x:clamp(e.clientX-r.left,lim.left,lim.right),y:clamp(e.clientY-r.top,lim.top,lim.bottom)}}
+function rollingTarget(){return {x:ball.x,y:floor(ball.y+(toy.offsetHeight||44)*.35)}}
+function rollSpin(dx,dy){
+ const d=Math.hypot(dx,dy);if(d<.001)return;
+ if(Math.abs(dx)>Math.abs(dy)*.25&&Math.abs(dx)>.2)ball.spinSign=dx<0?-1:1;
+ else if(Math.abs(dy)>.2&&Math.abs(dx)<.2)ball.spinSign=dy<0?-1:1;
+ ball.spin=((ball.spin||0)+ball.spinSign*(d/rollingRadius())*180/Math.PI)%360;
+}
+function placeRolling(q,spin=true){
+ const lim=rollingLimits(),x=clamp(q.x,lim.left,lim.right),y=clamp(q.y,lim.top,lim.bottom);
+ if(spin)rollSpin(x-ball.x,y-ball.y);
+ ball.x=x;ball.y=y;target=rollingTarget();paintToy();
+}
+function launchRolling(vx,vy){
+ const max=clamp(bounds().h*1.65,600,1800),speed=Math.hypot(vx,vy),f=speed>max?max/speed:1;
+ ball.vx=vx*f;ball.vy=vy*f;chase.caught=speed<12;target=rollingTarget();
+}
+function stepRollingToy(dt){
+ if(!ball||!isRollingMode())return;
+ if(drag?.holding){target=rollingTarget();return}
+ const lim=rollingLimits(),speed=Math.hypot(ball.vx,ball.vy);
+ if(speed<.5){ball.vx=ball.vy=0;target=rollingTarget();return}
+ // Constant rolling resistance: finite stopping distance, no endless creeping.
+ const newSpeed=Math.max(0,speed-rollFriction()*dt),ratio=newSpeed/speed;
+ const dx=ball.vx*(1+ratio)*.5*dt,dy=ball.vy*(1+ratio)*.5*dt;
+ let x=ball.x+dx,y=ball.y+dy,vx=ball.vx*ratio,vy=ball.vy*ratio;
+ if(x<lim.left||x>lim.right){x=clamp(x,lim.left,lim.right);vx*=-.44}
+ if(y<lim.top||y>lim.bottom){y=clamp(y,lim.top,lim.bottom);vy*=-.42}
+ rollSpin(x-ball.x,y-ball.y);ball.x=x;ball.y=y;ball.vx=vx;ball.vy=vy;
+ target=rollingTarget();paintToy();
+}
+function updatePlayChase(dt,t){
+ if(!cat||!target||!$('drawer').hidden||!$('roomMenu').hidden)return;
+ const b=bounds(),margin=petMargin(),q={x:clamp(target.x,margin,b.w-margin),y:floor(target.y)};
+ const dx=q.x-pos.x,dy=q.y-pos.y,d=Math.hypot(dx,dy);
+ const near=clamp(wrap.offsetWidth*.18,30,48),far=near+22;
+ // Different start/stop radii prevent rapid switching at the catch boundary.
+ if(chase.moving&&d<=near+1){chase.moving=false;chase.speed=0}
+ else if(!chase.moving&&d>far)chase.moving=true;
+ if(chase.moving&&d>near){
+   const cap=clamp(b.h*.43,145,460),goal=Math.min(cap,(d-near)*5.6);
+   chase.speed+=(goal-chase.speed)*(1-Math.exp(-9*dt));
+   let step=Math.min(Math.max(0,d-near),chase.speed*dt);
+   if(step<.025&&d<=near+1){chase.moving=false;chase.speed=0}
+   else{
+     const mx=dx/d*step,my=dy/d*step;
+     if(Math.abs(dx)>13&&Math.abs(mx)>.35&&t-chase.faceTime>200){
+       const flip=dx<0;if(wrap.classList.contains('flip')!==flip){wrap.classList.toggle('flip',flip);chase.faceTime=t}
+     }
+     pos.x=clamp(pos.x+mx,margin,b.w-margin);pos.y=floor(pos.y+my);renderPos();
+   }
+ }
+ wrap.classList.toggle('moving',chase.moving);
+ if(isRollingMode()&&ball&&!drag&&!chase.caught&&Math.hypot(ball.vx,ball.vy)<1&&d<=far){
+   chase.caught=true;bubble('♥');notice('Мур-р-р!');
+ }
+ // Ease the camera instead of snapping the panorama to the cat each frame.
+ if(isRollingMode()&&scene.clientWidth>view.clientWidth&&!drag){
+   const left=view.scrollLeft,v=pos.x-left,border=view.clientWidth*.20;
+   let goal=left;if(v<border)goal=pos.x-border;else if(v>view.clientWidth-border)goal=pos.x-view.clientWidth+border;
+   const scroll=clamp(goal,0,scene.clientWidth-view.clientWidth);
+   if(Math.abs(scroll-left)>.5)view.scrollLeft=left+(scroll-left)*(1-Math.exp(-6*dt));
+ }
+}
+view.addEventListener('pointerdown',e=>{
+ if(!mode||(!isRollingMode()&&mode!=='string')||!cat||e.button!==0||!e.isPrimary||!$('drawer').hidden||!$('roomMenu').hidden)return;
+ e.preventDefault();view.setPointerCapture(e.pointerId);
+ if(mode==='string'){drag={id:e.pointerId};moveString(e);return}
+ const p=rollingPoint(e),t=performance.now(),holding=Math.hypot(p.x-ball.x,p.y-ball.y)<rollingRadius()+30;
+ drag={id:e.pointerId,p,t,holding,dx:ball.x-p.x,dy:ball.y-p.y,samples:[{...p,t}]};
+ if(holding){ball.vx=ball.vy=0}
+});
+view.addEventListener('pointermove',e=>{
+ if(drag?.id!==e.pointerId)return;
+ if(mode==='string'){moveString(e);return}
+ if(!isRollingMode())return;const p=rollingPoint(e),t=performance.now();
+ drag.samples.push({...p,t});drag.samples=drag.samples.filter(s=>t-s.t<170);
+ if(drag.holding)placeRolling({x:p.x+drag.dx,y:p.y+drag.dy},false);
+});
+view.addEventListener('pointerup',e=>{
+ if(drag?.id!==e.pointerId)return;
+ if(mode==='string'){moveString(e);drag=null;return}
+ if(!isRollingMode()||!ball){drag=null;return}
+ const p=rollingPoint(e),now=performance.now(),d=drag,dx=p.x-d.p.x,dy=p.y-d.p.y,dist=Math.hypot(dx,dy);
+ if(d.holding){
+   placeRolling({x:p.x+d.dx,y:p.y+d.dy},false);
+   const samples=d.samples.filter(s=>now-s.t<=140),a=samples[0];
+   if(a&&now-a.t>8){const dur=Math.max(.045,(now-a.t)/1000);launchRolling((p.x-a.x)/dur*.88,(p.y-a.y)/dur*.88)}
+   else if(dist>12&&now-d.t<350){const dur=Math.max(.09,(now-d.t)/1000);launchRolling(dx/dur*.8,dy/dur*.8)}
+   else launchRolling(0,0);
+ }else if(dist>10){
+   const dur=Math.max(.12,(now-d.t)/1000),speed=Math.max(dist*2.25,dist/dur*.85);
+   launchRolling(dx/dist*speed,dy/dist*speed);
+ }else{
+   const ax=p.x-ball.x,ay=p.y-ball.y,distTo=Math.hypot(ax,ay);
+   if(distTo>6){const speed=Math.sqrt(2*rollFriction()*distTo);launchRolling(ax/distTo*speed,ay/distTo*speed)}
+   else launchRolling(0,0);
+ }
+ drag=null;
+});
+view.addEventListener('pointercancel',()=>{drag=null});view.addEventListener('lostpointercapture',()=>{drag=null});
+function tick(t){
+ const dt=Math.max(0,Math.min(.04,(t-(last||t))/1000));last=t;chooseLife(t);
+ if(ball&&mode==='string')updateWand(dt);
+ if(ball&&isRollingMode())stepRollingToy(dt);
+ if(ball&&(isRollingMode()||mode==='string'))updatePlayChase(dt,t);
+ else if(cat&&target&&$('drawer').hidden&&$('roomMenu').hidden){
+   const dx=target.x-pos.x,dy=target.y-pos.y,d=Math.hypot(dx,dy),stop=mode?32:5,step=scene.clientHeight*(mode?.35:.19)*dt;
+   if(d>stop){
+     if(Math.abs(dx)>2)wrap.classList.toggle('flip',dx<0);wrap.classList.add('moving');
+     pos.x+=dx/d*Math.min(d-stop/2,step);pos.y+=dy/d*Math.min(d-stop/2,step);const m=mode?45:petMargin();
+     pos.x=clamp(pos.x,m,scene.clientWidth-m);pos.y=floor(pos.y);renderPos();
+     if(mode&&!bedDrag&&!plantDrag&&scene.clientWidth>view.clientWidth){const v=pos.x-view.scrollLeft;if(v<view.clientWidth*.18||v>view.clientWidth*.82)view.scrollLeft=clamp(pos.x-view.clientWidth*.5,0,scene.clientWidth-view.clientWidth)}
+   }else{
+     wrap.classList.remove('moving');
+     if(mode==='bedwalk')arriveBed();else if(mode==='boxwalk')arriveBox();else if(!mode){target=null;setLife('idle',1500+Math.random()*2800)}
+   }
+ }
+ requestAnimationFrame(tick);
+}
 function pan(d){const n=clamp(view.scrollLeft+d*view.clientWidth*.55,0,scene.clientWidth-view.clientWidth);view.scrollTo({left:n,behavior:'smooth'})}
 function openRoomMenu(){flushPetStats();$('roomMenu').hidden=false;$('more').setAttribute('aria-expanded','true');$('closeRoomMenu').focus()}
 function closeRoomMenu(returnFocus=true){if($('roomMenu').hidden)return;flushPetStats();$('roomMenu').hidden=true;$('more').setAttribute('aria-expanded','false');if(returnFocus)$('more').focus()}
