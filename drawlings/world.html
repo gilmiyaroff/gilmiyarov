@@ -25,11 +25,14 @@
  #scene #boxItem{pointer-events:auto;position:absolute;z-index:4;width:clamp(100px,17vh,180px);max-height:25vh;object-fit:contain;transform:translate(-50%,-100%);touch-action:none;cursor:grab;user-select:none}#boxItem[hidden]{display:none!important}.petwrap.box-hiding{opacity:0;pointer-events:none;transition:opacity .3s}.free-entry{display:block;text-align:center;margin-bottom:10px} .free-top{font-size:12px;white-space:nowrap}@media(max-width:480px){.top{gap:4px}.top .pill{padding:7px 9px;min-height:38px;gap:4px}.top .logo{font-size:18px}.top .where strong{font-size:11px}.top .where small{font-size:8px}.top .where svg{width:15px;height:15px}}
 
 /* Shared toy closet and the reusable fishing rod. */
-#rope{z-index:3;overflow:visible}
-#rope #line{fill:none;stroke:#725747;stroke-width:1.8;stroke-linecap:round}
-#rope #rod{stroke:#8b532c;stroke-width:7;stroke-linecap:round}
-#rope #rodLight{stroke:#dca86c;stroke-width:3;stroke-linecap:round}
-#rope #grip{stroke:#6d4532;stroke-width:11;stroke-linecap:round}
+#rope{z-index:4;overflow:visible;pointer-events:none}
+#rope:not([hidden]){display:block}
+#toy.string{z-index:5}
+#view.playing #scene #bedItem,#view.playing #scene #plantItem{pointer-events:none}
+#rope #line{fill:none;stroke:#654638;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #fff9)}
+#rope #rod{stroke:#8b532c;stroke-width:10;stroke-linecap:round;filter:drop-shadow(0 2px 2px #452a2855)}
+#rope #rodLight{stroke:#ebc28c;stroke-width:3.5;stroke-linecap:round}
+#rope #grip{stroke:#60433b;stroke-width:15;stroke-linecap:round}
 #toy.drawn-toy{border:0;background:transparent;box-shadow:none;border-radius:0;width:64px;height:64px}
 #toy.drawn-toy img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 2px #6c422a35)}
 .toy-section{margin:18px 0 8px;font:600 21px Georgia,serif}
@@ -86,7 +89,7 @@ let cats=read('drawlings-cats',[]);if(!Array.isArray(cats))cats=[];cats=cats.fil
 let active=read('drawlings-active',null);function key(c,i){return c.id||'legacy-'+i}
 try{if(sessionStorage.getItem('drawlings-select-new')==='1'){sessionStorage.removeItem('drawlings-select-new');if(cats.length){active=key(cats[0],0);write('drawlings-active',active)}}}catch{}
 let cat=cats.find((c,i)=>key(c,i)===active)||null,mode='',pos={x:0,y:0},target=null,ball=null,drag=null,anchor=null,last=0,toastTimer=0;
-let wandAngle=0,wandVelocity=0,wandLastX=0,wandLastY=0,wandRenderVersion=0,toySelectedSrc=null;
+let ropeNodes=[],wandRenderVersion=0,toySelectedSrc=null;
 let lifeState='idle',nextLife=0,manualTap=null,bubbleTimer=0,artVersion=0;
 // Track only time spent with this pet in the visible room. Sleeping starts on arrival at the bed.
 let statClock=performance.now(),statVisible=!document.hidden;
@@ -150,7 +153,7 @@ function placeCat(){renderBed();renderPlant();renderBox();const b=bounds();pos={
 function renderPos(){wrap.style.left=pos.x+'px';wrap.style.top=pos.y+'px'}
 function renderCat(){renderPlant();renderBox();$('sleep').hidden=!DL.bed(cats);$('sleep').disabled=!cat||!DL.bed(cats);renderBed();$('feed').hidden=!DL.bread(cats);$('feed').disabled=!cat||!DL.bread(cats);$('careGroup').hidden=$('feed').hidden&&$('sleep').hidden;wrap.hidden=!cat;$('empty').hidden=!!cat;$('play').disabled=!cat;$('petlabel').hidden=!cat;if(cat){displayArt(cat);pet.alt=cat.name||'Котик';$('petname').textContent=cat.name||'Котик';placeCat()}else{artVersion++;pet.removeAttribute('src')}}
 function setLocation(i){loc=i;write('drawlings-location',i);scene.style.backgroundImage='url("assets/locations/'+scenes[i].img+'")';$('place').textContent=scenes[i].name;stopPlay();requestAnimationFrame(()=>{view.scrollLeft=(scene.clientWidth-view.clientWidth)/2;placeCat()})}
-function stopPlay(){flushPetStats();wrap.classList.remove('box-hiding');boxItem.hidden=true;boxDrag=null;clearTimeout(feedTimer);$('foodItem').hidden=true;wrap.classList.remove('feeding','sleeping');$('sleepLabel').textContent='Спать';$('sleep').classList.remove('active');mode='';ball=null;drag=null;anchor=null;target=null;toy.hidden=true;rope.hidden=true;toy.style.rotate='';toy.style.width='';toy.style.height='';toySelectedSrc=null;wandRenderVersion++;view.classList.remove('playing');$('play').classList.remove('active');$('hint').hidden=true;wrap.classList.remove('moving');$('pannote').hidden=false;resetLife()}
+function stopPlay(){flushPetStats();wrap.classList.remove('box-hiding');boxItem.hidden=true;boxDrag=null;clearTimeout(feedTimer);$('foodItem').hidden=true;wrap.classList.remove('feeding','sleeping');$('sleepLabel').textContent='Спать';$('sleep').classList.remove('active');mode='';ball=null;drag=null;anchor=null;target=null;toy.hidden=true;rope.setAttribute('hidden','');ropeNodes=[];toy.style.rotate='';toy.style.width='';toy.style.height='';toySelectedSrc=null;wandRenderVersion++;view.classList.remove('playing');$('play').classList.remove('active');$('hint').hidden=true;wrap.classList.remove('moving');$('pannote').hidden=false;resetLife()}
 function openPanel(title){flushPetStats();resetLife();$('panelTitle').textContent=title;$('panelBody').replaceChildren();$('drawer').hidden=false;$('close').focus();return $('panelBody')}
 function closePanel(){flushPetStats();$('drawer').hidden=true;resetLife()}
 function makeCard(img,name,selected,fn,kind=''){const b=document.createElement('button');b.className='card '+kind+(selected?' selected':'');const im=document.createElement('img');im.src=img;im.alt='';const s=document.createElement('strong');s.textContent=name;b.append(im,s);b.onclick=fn;return b}
@@ -196,32 +199,82 @@ function startPlay(m,src=null){
  if(toySelectedSrc){toy.classList.add('drawn-toy');const im=document.createElement('img');im.alt='';im.onload=()=>{if(ver!==wandRenderVersion)return;const w=im.naturalWidth,h=im.naturalHeight,max=m==='string'?66:70;if(w&&h){toy.style.width=Math.max(12,max*w/Math.max(w,h))+'px';toy.style.height=Math.max(12,max*h/Math.max(w,h))+'px';paintToy()}};im.src=toySelectedSrc;toy.append(im)}
  else if(m==='string'){toy.classList.add('default-star');toy.innerHTML=icons.string}
  const b=bounds();ball={x:clamp(view.scrollLeft+view.clientWidth*.66,35,b.w-35),y:floor(b.h*.79),vx:0,vy:0};
- wandAngle=wandVelocity=0;anchor={x:ball.x-55,y:b.h*.48};wandLastX=anchor.x;wandLastY=anchor.y;
- toy.hidden=false;rope.hidden=m!=='string';target={x:ball.x,y:floor(ball.y)};if(m==='string')updateWand(0);paintToy();
+ toy.hidden=false;rope.toggleAttribute('hidden',m!=='string');target={x:ball.x,y:floor(ball.y)};
+ if(m==='string'){anchor=gripPoint(view.scrollLeft+view.clientWidth*.77,b.h*.51);resetRope();updateWand(0)}else paintToy();
 }
 function point(e){const r=scene.getBoundingClientRect();return {x:clamp(e.clientX-r.left,20,scene.clientWidth-20),y:floor(e.clientY-r.top)}}
-function rodTip(){const b=bounds(),len=clamp(b.h*.15,65,115),direction=anchor.x>view.scrollLeft+view.clientWidth*.73?-1:1;return{x:clamp(anchor.x+direction*len*.86,14,b.w-14),y:clamp(anchor.y-len*.50,16,b.h-16)}}
+// MY­SYQ wand: a rigid handle, a flexible rope, and a heavier lure at the free end.
+const ROPE_SEGMENTS=10;
+function rodLength(){return Math.min(clamp(bounds().h*.17,76,128),view.clientWidth*.32)}
+function ropeLength(){return clamp(bounds().h*.235,95,180)}
+function gripPoint(x,y){
+ const b=bounds(),L=rodLength(),left=view.scrollLeft,right=left+view.clientWidth;
+ return {x:clamp(x,left+L*.88+18,right-18),y:clamp(y,b.h*.16+L*.48,b.h*.72)}
+}
+function rodTip(){const L=rodLength();return {x:anchor.x-L*.88,y:anchor.y-L*.48}}
 function setSvgLine(el,x1,y1,x2,y2){el.setAttribute('x1',x1);el.setAttribute('y1',y1);el.setAttribute('x2',x2);el.setAttribute('y2',y2)}
+function resetRope(){
+ const tip=rodTip(),seg=ropeLength()/ROPE_SEGMENTS;
+ ropeNodes=Array.from({length:ROPE_SEGMENTS+1},(_,i)=>({x:tip.x,y:tip.y+i*seg,px:tip.x,py:tip.y+i*seg,w:i===0?0:(i===ROPE_SEGMENTS?.23:1)}));
+}
 function paintToy(){
- if(!ball)return;toy.style.left=ball.x+'px';toy.style.top=ball.y+'px';
- if(mode==='string'&&anchor){
- const tip=rodTip(),half=toy.offsetHeight/2,attachY=ball.y-half+2;
- setSvgLine(rod,anchor.x,anchor.y,tip.x,tip.y);setSvgLine(rodLight,anchor.x,anchor.y-1,tip.x,tip.y-1);
- setSvgLine(grip,anchor.x,anchor.y,anchor.x+(tip.x-anchor.x)*.21,anchor.y+(tip.y-anchor.y)*.21);
- const midX=(tip.x+ball.x)/2+Math.sin(wandAngle)*10,midY=(tip.y+attachY)/2+6;
- line.setAttribute('d','M '+tip.x+' '+tip.y+' Q '+midX+' '+midY+' '+ball.x+' '+attachY);
+ if(!ball)return;
+ if(mode==='string'&&anchor&&ropeNodes.length){
+   const tip=rodTip(),end=ropeNodes[ROPE_SEGMENTS];
+   setSvgLine(rod,anchor.x,anchor.y,tip.x,tip.y);
+   setSvgLine(rodLight,anchor.x,anchor.y-1.4,tip.x,tip.y-1.4);
+   setSvgLine(grip,anchor.x,anchor.y,anchor.x+(tip.x-anchor.x)*.23,anchor.y+(tip.y-anchor.y)*.23);
+   // Round joints are the actual simulated rope nodes; the final point is the lure's attachment.
+   line.setAttribute('d','M '+tip.x+' '+tip.y+' '+ropeNodes.slice(1).map(p=>'L '+p.x.toFixed(2)+' '+p.y.toFixed(2)).join(' '));
+   ball.x=end.x;ball.y=end.y+(toy.offsetHeight||47)/2-1;
  }
+ toy.style.left=ball.x+'px';toy.style.top=ball.y+'px';
 }
 function updateWand(dt){
- if(!ball||!anchor)return;const b=bounds(),tip=rodTip(),length=clamp(b.h*.22,90,165),half=toy.offsetHeight/2||25;
- // Dampened pendulum. A quick movement of the handle gives the lure a gentle swing.
- if(dt>0){wandVelocity+=(-10*Math.sin(wandAngle)-3.4*wandVelocity)*dt;wandAngle=clamp(wandAngle+wandVelocity*dt,-1.12,1.12)}
- ball.x=clamp(tip.x+length*Math.sin(wandAngle),half+12,b.w-half-12);ball.y=clamp(tip.y+length*Math.cos(wandAngle)+half,half+12,b.h*.83);
- target={x:ball.x,y:floor(ball.y+24)};paintToy();
+ if(!ball||!anchor)return;
+ if(!ropeNodes.length)resetRope();
+ const b=bounds(),tip=rodTip(),seg=ropeLength()/ROPE_SEGMENTS;
+ const left=view.scrollLeft+10,right=view.scrollLeft+view.clientWidth-10,
+   low=b.h*.9-(toy.offsetHeight||47),half=(toy.offsetWidth||47)/2;
+ const root=ropeNodes[0],fromX=root.x,fromY=root.y;
+ // Fixed-size substeps, Verlet integration and distance constraints. The heavier end
+ // carries more momentum and pulls the smaller rope segments instead of following a sine wave.
+ if(dt>0){
+   const steps=Math.max(1,Math.ceil(dt/(1/120))),h=dt/steps;
+   const damp=Math.pow(.985,h*120),g=clamp(b.h*1.8,600,1500);
+   for(let step=1;step<=steps;step++){
+     root.x=fromX+(tip.x-fromX)*step/steps;root.y=fromY+(tip.y-fromY)*step/steps;
+     for(let i=1;i<=ROPE_SEGMENTS;i++){
+       const p=ropeNodes[i],vx=clamp((p.x-p.px)*damp,-42,42),vy=clamp((p.y-p.py)*damp,-42,42);
+       p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy+g*h*h;
+     }
+     for(let pass=0;pass<48;pass++){
+       for(let i=1;i<=ROPE_SEGMENTS;i++){
+         const a=ropeNodes[i-1],p=ropeNodes[i],dx=p.x-a.x,dy=p.y-a.y,len=Math.hypot(dx,dy)||.0001;
+         const correction=(len-seg)/(len*(a.w+p.w));
+         a.x+=dx*correction*a.w;a.y+=dy*correction*a.w;
+         p.x-=dx*correction*p.w;p.y-=dy*correction*p.w;
+       }
+       for(let i=1;i<=ROPE_SEGMENTS;i++){
+         const p=ropeNodes[i],end=i===ROPE_SEGMENTS,m=end?half:0;
+         p.x=clamp(p.x,left+m,right-m);p.y=clamp(p.y,8,end?low:b.h*.9);
+       }
+     }
+     // An exceptionally fast swipe may momentarily stretch the solver. Project
+     // each link back to its allowed length without teleporting the whole lure.
+     for(let i=1;i<=ROPE_SEGMENTS;i++){
+       const a=ropeNodes[i-1],p=ropeNodes[i],dx=p.x-a.x,dy=p.y-a.y,len=Math.hypot(dx,dy);
+       if(len>seg){p.x=a.x+dx*seg/len;p.y=a.y+dy*seg/len}
+     }
+   }
+ }else{root.x=tip.x;root.y=tip.y}
+ paintToy();target={x:ball.x,y:floor(ball.y+24)};
 }
 function moveString(e){
- const r=scene.getBoundingClientRect(),b=bounds();const x=clamp(e.clientX-r.left,20,b.w-20),y=clamp(e.clientY-r.top,b.h*.16,b.h*.65);
- wandVelocity=clamp(wandVelocity-(x-wandLastX)*.014+(y-wandLastY)*.003,-5,5);wandLastX=x;wandLastY=y;anchor={x,y};updateWand(0)
+ const r=scene.getBoundingClientRect();
+ anchor=gripPoint(e.clientX-r.left,e.clientY-r.top);
+ // Anchor moves immediately with the finger; only the rope and lure lag and keep swinging.
+ paintToy();
 }
 // Ordinary taps invite the pet; horizontal swipes still scroll the panorama.
 view.addEventListener('pointerdown',e=>{if(mode||!cat||!$('drawer').hidden||e.button!==0||!e.isPrimary)return;manualTap={id:e.pointerId,x:e.clientX,y:e.clientY,scroll:view.scrollLeft,t:performance.now()}});
@@ -230,7 +283,7 @@ view.addEventListener('pointercancel',()=>manualTap=null);
 view.addEventListener('pointerdown',e=>{if(!mode||['feed','bedwalk','sleep','boxwalk','hide','boxready'].includes(mode)||!cat||e.button!==0||!e.isPrimary||!$('drawer').hidden)return;e.preventDefault();view.setPointerCapture(e.pointerId);drag={id:e.pointerId,p:point(e),t:performance.now()};if(mode==='string')moveString(e)});
 view.addEventListener('pointermove',e=>{if(drag?.id!==e.pointerId)return;if(mode==='string')moveString(e)});
 view.addEventListener('pointerup',e=>{if(drag?.id!==e.pointerId)return;if(mode==='string'){moveString(e)}else if(ball){const p=point(e),dx=p.x-drag.p.x,dy=p.y-drag.p.y;const b=bounds();if(Math.hypot(dx,dy)>12){ball.x=drag.p.x;ball.y=drag.p.y;ball.vx=clamp(dx*3,-b.w*.9,b.w*.9);ball.vy=clamp(dy*3,-b.h*.8,b.h*.8)}else{ball.vx=clamp((p.x-ball.x)*2.3,-b.w*.65,b.w*.65);ball.vy=clamp((p.y-ball.y)*2.3,-b.h*.5,b.h*.5);if(Math.abs(ball.vx)+Math.abs(ball.vy)<20)ball.vx=(p.x>pos.x?1:-1)*b.w*.22}target={x:ball.x,y:ball.y}}drag=null});
-view.addEventListener('pointercancel',()=>drag=null);
+view.addEventListener('pointercancel',()=>drag=null);view.addEventListener('lostpointercapture',()=>drag=null);
 function tick(t){const dt=Math.min(.04,(t-(last||t))/1000);last=t;chooseLife(t);if(ball&&mode==='string')updateWand(dt);if(ball&&mode!=='string'){const b=bounds();ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;const f=Math.pow(.35,dt);ball.vx*=f;ball.vy*=f;if(ball.x<20||ball.x>b.w-20){ball.x=clamp(ball.x,20,b.w-20);ball.vx*=-.72}if(ball.y<b.h*.63||ball.y>b.h*.84){ball.y=floor(ball.y);ball.vy*=-.65}if(Math.abs(ball.vx)+Math.abs(ball.vy)>8){toy.style.rotate=(ball.x*1.8)+'deg';target={x:ball.x,y:ball.y}}paintToy()}if(cat&&target&&$('drawer').hidden){const dx=target.x-pos.x,dy=target.y-pos.y,d=Math.hypot(dx,dy),stop=mode?32:5,step=scene.clientHeight*(mode?.35:.19)*dt;if(d>stop){if(Math.abs(dx)>2)wrap.classList.toggle('flip',dx<0);wrap.classList.add('moving');pos.x+=dx/d*Math.min(d-stop/2,step);pos.y+=dy/d*Math.min(d-stop/2,step);const m=mode?45:petMargin();pos.x=clamp(pos.x,m,scene.clientWidth-m);pos.y=floor(pos.y);renderPos();if(mode&&mode!=='string'&&!bedDrag&&!plantDrag&&scene.clientWidth>view.clientWidth){const v=pos.x-view.scrollLeft;if(v<view.clientWidth*.18||v>view.clientWidth*.82)view.scrollLeft=clamp(pos.x-view.clientWidth*.5,0,scene.clientWidth-view.clientWidth)}}else{wrap.classList.remove('moving');if(mode==='bedwalk'){arriveBed()}else if(mode==='boxwalk'){arriveBox()}else if(!mode){target=null;setLife('idle',1500+Math.random()*2800)}else if(mode!=='string'&&ball&&Math.abs(ball.vx)+Math.abs(ball.vy)<8){target=null;bubble('♥');notice('Мур-р-р!')}}}requestAnimationFrame(tick)}
 function pan(d){const n=clamp(view.scrollLeft+d*view.clientWidth*.55,0,scene.clientWidth-view.clientWidth);view.scrollTo({left:n,behavior:'smooth'})}
 function openRoomMenu(){flushPetStats();$('roomMenu').hidden=false;$('more').setAttribute('aria-expanded','true');$('closeRoomMenu').focus()}
