@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MYSYQ · Нарисовать игрушку</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eee8dc;color:#40382e;font:15px/1.45 system-ui,sans-serif}main{max-width:800px;margin:auto;padding:max(22px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom))}a,button{color:inherit;font:inherit;-webkit-tap-highlight-color:transparent}a{text-decoration:none}.back{display:inline-flex;padding:11px 15px;border-radius:14px;background:#fffaf1;border:1px solid #e0d6c6}.head{margin:26px 0 20px}h1{font:600 clamp(29px,5vw,40px) Georgia,serif;letter-spacing:-.035em;margin:0 0 8px}p{color:#756c5e;margin:0}h2{font:600 23px Georgia,serif;margin:0 0 8px}.types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.type{border:1px solid #ded1bd;background:#fffaf1;border-radius:24px;padding:15px;display:flex;flex-direction:column;align-items:stretch;text-align:left;min-width:0}.type .illustration{height:clamp(100px,24vw,178px);background:#f2e9da;border-radius:16px;display:grid;place-items:center;margin-bottom:14px}.type svg{height:83%;width:85%;max-width:200px;overflow:visible}.type h2{font-size:clamp(20px,3.5vw,25px)}.type p{font-size:13px;flex:1;line-height:1.4}.type .start{display:block;text-align:center;background:#526c50;color:#fff;border-radius:13px;padding:11px 6px;margin-top:14px;font-weight:750}.type:focus-visible,.back:focus-visible,.go:focus-visible{outline:3px solid #d88a3b;outline-offset:3px}.collection{margin-top:28px}.collection h3{font-size:15px;color:#756c5e;font-weight:600;margin:18px 0 8px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:9px}.item{background:#fffaf1;border:1px solid #e0d6c6;border-radius:16px;padding:10px;text-align:center;min-width:0}.item img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#f2e9da;border-radius:10px;padding:6px}.item strong{display:block;font-size:13px;margin-top:7px;overflow-wrap:anywhere}.empty{padding:14px;border-radius:15px;background:#f8f2e8;font-size:13px}.go{display:block;text-align:center;margin-top:22px;background:#526c50;color:white;border-radius:15px;padding:13px 17px;font-weight:700}.help{margin-top:16px;font-size:13px}.label{color:#526c50;letter-spacing:.07em;font-size:11px;font-weight:750;text-transform:uppercase;margin-bottom:10px}@media(max-width:360px){.type{padding:10px}.types{gap:8px}.type p{font-size:12px}}@media(prefers-reduced-motion:no-preference){.type:active{transform:scale(.99)}}
+</style>
+</head>
+<body><main>
+<a class="back" href="world.html">‹ Мой мир</a>
+<header class="head"><div class="label">Мастерская игрушек</div><h1>Нарисовать игрушку</h1><p>Придумай свою игрушку, нарисуй её и сохрани. С ней сможет играть любой твой котик.</p></header>
+<section class="types" aria-label="Выбери тип игрушки">
+<a class="type" href="studio.html?toy=ball" id="ball-draw">
+<div class="illustration"><svg viewBox="0 0 140 120" aria-hidden="true"><ellipse cx="72" cy="102" rx="44" ry="8" fill="#63432a" opacity=".12"/><circle cx="60" cy="58" r="38" fill="#e799a9" stroke="#955b73" stroke-width="3"/><path d="M32 40 81 23M25 55l66-22M26 70l71-25M33 83l64-24M45 93l46-20M63 96l24-10" stroke="#f8d0d3" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M94 66q44 1 29 25t-23 0" stroke="#a65c78" stroke-width="4" fill="none" stroke-linecap="round"/></svg></div>
+<h2>Мячик или клубочек</h2><p>Любая форма! Нарисуй игрушку, которую можно бросать по полу.</p><span class="start">Нарисовать</span>
+</a>
+<a class="type" href="studio.html?toy=wand" id="wand-draw">
+<div class="illustration"><svg viewBox="0 0 140 120" aria-hidden="true"><path d="M23 75 102 19" stroke="#845334" stroke-width="7" stroke-linecap="round"/><path d="M23 74 102 18" stroke="#d9a367" stroke-width="3" stroke-linecap="round"/><path d="M23 75 39 63" stroke="#6d4532" stroke-width="10" stroke-linecap="round"/><path d="M102 19Q126 50 93 66" fill="none" stroke="#79533e" stroke-width="2"/><path d="M93 66 101 80 117 82 105 93 107 109 93 102 79 109 81 93 69 82 85 80z" stroke="#b76d38" stroke-width="2" stroke-linejoin="round" fill="#e5a55b"/></svg></div>
+<h2>Игрушка на палочке</h2><p>Нарисуй только подвеску. Палочка и верёвочка уже встроены.</p><span class="start">Нарисовать</span>
+</a>
+</section>
+<section class="collection"><h2>Мои нарисованные игрушки</h2><h3>Мячики и клубочки</h3><div id="balls" class="grid"></div><p id="balls-empty" class="empty" hidden>Здесь появятся твои мячики.</p><h3>Подвески на палочку</h3><div id="wands" class="grid"></div><p id="wands-empty" class="empty" hidden>Здесь появятся твои подвески.</p></section>
+<a class="go" href="world.html#toys">Мои игрушки · играть</a>
+<p class="help">Уникальные игрушки, открытые в уроках (например коробка), останутся в игровой коллекции.</p>
+</main><script src="progression.js?v=toys-1"></script><script>
+function render(type,id){const list=DL.toys(type),grid=document.getElementById(id);document.getElementById(id+'-empty').hidden=!!list.length;for(const t of list){const item=document.createElement('div');item.className='item';const im=document.createElement('img');im.src=t.src;im.alt='';const name=document.createElement('strong');name.textContent=t.name;item.append(im,name);grid.append(item)}}
+render('ball','balls');render('wand','wands');
+for(const type of ['ball','wand']){const link=document.getElementById(type+'-draw');link.addEventListener('click',e=>{const key='drawlings-toy-draft-'+type;try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d?.strokes?.length&&confirm('Есть черновик этой игрушки. Нажми ОК, чтобы начать заново, или Отмена, чтобы продолжить.')){localStorage.removeItem(key);localStorage.removeItem(key+'-drawing-ms')}}catch{}})}
+</script></body></html>

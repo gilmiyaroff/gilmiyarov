@@ -25,6 +25,14 @@ function bread(a=cats()){return a.find(c=>lessonId(c)===4&&validArt(c.foodSrc))?
 function bed(a=cats()){return a.find(c=>lessonId(c)===5&&validArt(c.bedSrc))?.bedSrc||null}
 function plant(a=cats()){return a.find(c=>lessonId(c)===7&&validArt(c.plantSrc))?.plantSrc||null}
 function box(a=cats()){return a.find(c=>lessonId(c)===9&&validArt(c.boxSrc))?.boxSrc||null}
+// Drawn toys are independent of the cat lessons and shared by every pet.
+const toyStoreKey='drawlings-custom-toys-v1';
+function toys(type){try{const a=JSON.parse(localStorage.getItem(toyStoreKey)||'[]');return Array.isArray(a)?a.filter(t=>t&&['ball','wand'].includes(t.type)&&validArt(t.src)&&(!type||t.type===type)):[]}catch{return []}}
+function saveToy(src,type,name,drawingMs=0){
+ if(!['ball','wand'].includes(type)||!validArt(src))throw Error('Invalid toy');
+ const record={id:globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),type,src,name:String(name||'').trim().slice(0,32)||(type==='wand'?'Моя подвеска':'Мой мячик'),createdAt:new Date().toISOString(),drawingMs:Math.max(0,Math.round(drawingMs)||0)};
+ const all=toys();all.unshift(record);localStorage.setItem(toyStoreKey,JSON.stringify(all));return record;
+}
 function freeKey(c,i){return c.id||'legacy-'+i}
 function freeDrawings(){try{const v=JSON.parse(localStorage.getItem('drawlings-free-drawings')||'[]');return Array.isArray(v)?v:[]}catch{return []}}
 function saveFree(src,referenceKey,action,name,drawingMs){
@@ -202,5 +210,5 @@ function cards(root,a=cats(),opts={}){
  root.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.stopPropagation();if(e.target.tagName==='SELECT')return;e.preventDefault();go(page+(e.key==='ArrowRight'?1:-1))}});
  nav.append(prev,dots,label,nextButton);root.append(header,track,nav);sync();
 }
-return {lessons,total,pageSize,cats,lessonId,completed,unlocked,next,yarn,bread,bed,plant,box,freeKey,freeDrawings,saveFree,cards,petStats,addStat,renamePet};
+return {lessons,total,pageSize,cats,lessonId,completed,unlocked,next,yarn,bread,bed,plant,box,toys,saveToy,freeKey,freeDrawings,saveFree,cards,petStats,addStat,renamePet};
 })();
