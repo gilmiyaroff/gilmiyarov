@@ -265,7 +265,8 @@
 <div class="modal" id="leave" hidden><div class="dialog"><h2>Выйти из мастерской?</h2><p>Черновик останется на этом устройстве, если доступно локальное хранилище.</p><button class="primary" id="stay">Продолжить</button><button class="secondary" id="leaveYes">Выйти</button><button class="secondary" id="restart">Начать заново</button></div></div><dialog class="dialog" id="clearConfirm" aria-labelledby="clearTitle" aria-describedby="clearDescription"><h2 id="clearTitle">Подтвердите очистку холста</h2><p id="clearDescription">Весь рисунок будет удалён. Ты начнёшь с первого шага.</p><div class="confirm-actions"><button type="button" class="secondary" id="cancelClear" autofocus>Нет</button><button type="button" id="confirmClear">Да</button></div></dialog><div class="status" id="status" hidden></div></div>
 <div class="modal" id="layersModal" hidden><section class="dialog settingsdialog layerdialog" role="dialog" aria-modal="true" aria-labelledby="layersTitle"><header><h2 id="layersTitle">Слои</h2><button class="icon" id="closeLayers" aria-label="Закрыть">×</button></header><p>Активный слой: <span id="activeLayerName"></span></p><p>Нажми, чтобы выбрать слой. Перетащи за ≡ или используй стрелки, чтобы изменить порядок.</p><div id="layers" class="layerlist"></div><button class="primary" id="addLayer">+ Новый слой</button></section></div>
 <div class="modal" id="moreModal" hidden><section class="dialog settingsdialog" role="dialog" aria-modal="true" aria-labelledby="moreTitle"><header><h2 id="moreTitle">Дополнительно</h2><button class="icon" id="closeMore" aria-label="Закрыть">×</button></header><div class="moreactions" id="moreActions"></div></section></div>
-<script src="progression.js?v=free-box-1"></script>
+<script src="progression.js?v=cats-12"></script>
+<script src="new-cat-lessons.js?v=1"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s), W=1280, MAX_ZOOM=8, ref='assets/09-waving-cat.png';
@@ -317,6 +318,7 @@ window.addEventListener('pagehide',flushDrawing);
 const lessonStep=(t,i,h,g,layer,c,size,v,fillRegions)=>({t,i,h,g,layer,c,size,v,fill:!!fillRegions,fillRegions});
 function buildLesson(id){
  const mk=lessonStep,full=[640,640,1],ink='#50362d';
+ const newCat=window.buildNewCatLesson?.(id,mk,oval);if(newCat)return newCat;
  if(id===8){
  const leftHead='M 338 211 Q 240 258 224 261 L 245 266 Q 191 262 160 271 Q 146 310 225 433 Q 236 492 272 527 Q 332 570 422 551 Q 520 536 601 475 Q 673 413 631 332 Q 598 283 568 270 Q 555 180 508 111 Q 480 93 425 230 Q 379 222 338 244 Z';
  const rightHead='M 622 282 Q 646 206 712 139 Q 760 154 801 268 Q 866 252 925 303 Q 987 277 1059 285 Q 1093 298 1026 422 Q 1051 477 1003 529 Q 965 582 879 591 Q 785 598 706 550 Q 642 517 620 453 Q 599 397 622 282 Z';

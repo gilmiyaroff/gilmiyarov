@@ -9,7 +9,10 @@ const lessons=[
 {id:6,name:'Elegant Black',art:'assets/16-elegant-black.png',description:'Элегантный чёрный кот с золотыми глазами'},
 {id:7,name:'Цветочек',art:'assets/28-floral-pot-tabby.png',description:'Весёлый полосатый котёнок с цветами'},
 {id:8,name:'Тим и Том',art:'assets/11-hugging-cats.png',description:'Неразлучные друзья'},
-{id:9,name:'Коробочка',art:'assets/12-cat-in-box.png',description:'Любопытный любитель пряток'}
+{id:9,name:'Коробочка',art:'assets/12-cat-in-box.png',description:'Любопытный любитель пряток'},
+{id:10,name:'Ириска',art:'assets/new-10-cream-siamese.webp',description:'Ласковый кремовый котёнок с голубыми глазами'},
+{id:11,name:'Барсик',art:'assets/new-11-silver-bengal.webp',description:'Игривый серебристый бенгал'},
+{id:12,name:'Рыжинка',art:'assets/new-12-ginger-white.webp',description:'Белая пушистая кошечка с рыжими пятнышками'}
 ];
 function cats(){try{const a=JSON.parse(localStorage.getItem('drawlings-cats')||'[]');return Array.isArray(a)?a.filter(c=>c&&typeof c.src==='string'):[]}catch{return []}}
 function lessonId(c){return Number(c.lessonId)||1}
