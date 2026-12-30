@@ -12,7 +12,10 @@ const lessons=[
 {id:9,name:'Коробочка',art:'assets/12-cat-in-box.png',description:'Любопытный любитель пряток'},
 {id:10,name:'Ириска',art:'assets/new-10-cream-siamese.webp',description:'Ласковый кремовый котёнок с голубыми глазами'},
 {id:11,name:'Барсик',art:'assets/new-11-silver-bengal.webp',description:'Игривый серебристый бенгал'},
-{id:12,name:'Рыжинка',art:'assets/new-12-ginger-white.webp',description:'Белая пушистая кошечка с рыжими пятнышками'}
+{id:12,name:'Рыжинка',art:'assets/new-12-ginger-white.webp',description:'Белая пушистая кошечка с рыжими пятнышками'},
+{id:13,name:'Облачко',art:'assets/new-13-blue-fluff.webp',description:'Пушистый голубовато-серый котёнок с янтарными глазками'},
+{id:14,name:'Пятнышко',art:'assets/new-14-tuxedo.webp',description:'Забавный чёрно-белый котик, который любит играть'},
+{id:15,name:'Лучик',art:'assets/new-15-golden-tabby.webp',description:'Золотистый пушистый полосатый котик'}
 ];
 function cats(){try{const a=JSON.parse(localStorage.getItem('drawlings-cats')||'[]');return Array.isArray(a)?a.filter(c=>c&&typeof c.src==='string'):[]}catch{return []}}
 function lessonId(c){return Number(c.lessonId)||1}

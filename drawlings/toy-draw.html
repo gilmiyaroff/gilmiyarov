@@ -23,7 +23,7 @@
 <section class="collection"><h2>Мои нарисованные игрушки</h2><h3>Мячики и клубочки</h3><div id="balls" class="grid"></div><p id="balls-empty" class="empty" hidden>Здесь появятся твои мячики.</p><h3>Подвески на палочку</h3><div id="wands" class="grid"></div><p id="wands-empty" class="empty" hidden>Здесь появятся твои подвески.</p></section>
 <a class="go" href="world.html#toys">Мои игрушки · играть</a>
 <p class="help">Уникальные игрушки, открытые в уроках (например коробка), останутся в игровой коллекции.</p>
-</main><script src="progression.js?v=toys-1"></script><script>
+</main><script src="progression.js?v=cats15-1"></script><script>
 function render(type,id){const list=DL.toys(type),grid=document.getElementById(id);document.getElementById(id+'-empty').hidden=!!list.length;for(const t of list){const item=document.createElement('div');item.className='item';const im=document.createElement('img');im.src=t.src;im.alt='';const name=document.createElement('strong');name.textContent=t.name;item.append(im,name);grid.append(item)}}
 render('ball','balls');render('wand','wands');
 for(const type of ['ball','wand']){const link=document.getElementById(type+'-draw');link.addEventListener('click',e=>{const key='drawlings-toy-draft-'+type;try{const d=JSON.parse(localStorage.getItem(key)||'null');if(d?.strokes?.length&&confirm('Есть черновик этой игрушки. Нажми ОК, чтобы начать заново, или Отмена, чтобы продолжить.')){localStorage.removeItem(key);localStorage.removeItem(key+'-drawing-ms')}}catch{}})}
